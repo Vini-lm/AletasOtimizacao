@@ -1,6 +1,8 @@
 // Algoritmos: inicialização (hipercubo latino), evolução diferencial, busca local
 // simplificada e busca aleatória. Todos usam a interface Avaliador e as regras de Deb.
 #pragma once
+
+#include <string>
 #include <vector>
 
 #include "aletas/avaliador.hpp"
@@ -35,6 +37,7 @@ struct ResultadoBL {
   Vetor x;
   Avaliacao a;
   int iteracoes = 0;
+  std::string motivo;  // por que parou: "orcamento", "rho_fim", "degenerado", ...
 };
 ResultadoBL busca_local_simples(Avaliador& av, const Vetor& x0, const Avaliacao& a0,
                                 const ParamBL& p, int limite_sims);

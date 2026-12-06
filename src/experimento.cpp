@@ -100,15 +100,20 @@ std::string executar(const Problema& pr, Simulador& sim, const Tarefa& t,
   } else {
     Populacao pop = inicializar(av, &x0, n, rng);
     evolucao_diferencial(av, pop, {cfg.F, cfg.CR}, rng, t.metodo == "de" ? b : b_de);
+    std::string motivo;
     if (t.metodo == "de_bl") {
-      busca_local_simples(av, av.melhor_x(), av.melhor(), {}, b);
+      motivo = busca_local_simples(av, av.melhor_x(), av.melhor(), {}, b).motivo;
 #ifdef ALETAS_TEM_COBYQA
     } else if (t.metodo == "de_cobyqa") {
-      cobyqa(av, av.melhor_x(), av.melhor(), {}, b);
+      motivo = cobyqa(av, av.melhor_x(), av.melhor(), {}, b).motivo;
 #endif
     } else if (t.metodo != "de") {
       throw std::runtime_error("método desconhecido: " + t.metodo);
     }
+    if (!motivo.empty())  // diagnóstico no log: a busca local pode convergir antes do orçamento
+      std::cerr << "  " << pr.instancia().nome << " " << t.rep << " " << t.metodo << " s" << t.semente
+                << ": busca local parou por " << motivo << " com " << av.simulacoes()
+                << " simulações\n";
   }
   const double dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   const Avaliacao& a = av.melhor();

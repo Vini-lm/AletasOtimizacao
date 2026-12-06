@@ -436,7 +436,7 @@ struct PontoAv {
 }  // namespace
 
 ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const ParamCOBYQA& p, int limite_sims) {
-  ResultadoBL res{x0, a0, 0};
+  ResultadoBL res{x0, a0, 0, ""};
   const int n = av.dimensao();
   const V& lo = av.inferior();
   const V& hi = av.superior();
@@ -542,7 +542,10 @@ ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const Pa
         }
       } else {
         pt = avalia(pts[k]);
-        if (pt.sem_orcamento) return res;
+        if (pt.sem_orcamento) {
+          res.motivo = "orcamento";
+          return res;
+        }
       }
       Y.push_back(pts[k]);
       F.push_back(pt.f);
@@ -550,7 +553,10 @@ ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const Pa
       pt_ok.push_back(pt.ok ? 1 : 0);
     }
   }
-  if (m < 0) return res;  // nenhum ponto válido
+  if (m < 0) {  // nenhum ponto válido
+    res.motivo = "sem_ponto_valido";
+    return res;
+  }
   // Pontos inválidos do conjunto inicial ganham valores ruins (pior valor válido + folga).
   {
     double fmax = -kInf, fmin = kInf;
@@ -591,7 +597,10 @@ ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const Pa
   const long iter_max = 200000;
   while (!parar && res.iteracoes < iter_max) {
     ++res.iteracoes;
-    if (av.simulacoes() >= limite_sims || av.esgotado()) break;
+    if (av.simulacoes() >= limite_sims || av.esgotado()) {
+      res.motivo = "orcamento";
+      break;
+    }
 
     size_t kopt = 0;
     for (size_t k = 1; k < Y.size(); ++k) {
@@ -603,7 +612,10 @@ ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const Pa
     Interp ip;
     ip.monta(Y, xo);
     if (!ip.ok) {  // conjunto degenerado: troca o ponto mais distante por xo ± ρ e_j
-      if (++recups > 50) break;
+      if (++recups > 50) {
+        res.motivo = "degenerado";
+        break;
+      }
       size_t kf = (kopt == 0) ? 1 : 0;
       for (size_t k = 0; k < Y.size(); ++k)
         if (k != kopt && norma(menos(Y[k], xo)) > norma(menos(Y[kf], xo))) kf = k;
@@ -723,7 +735,10 @@ ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const Pa
     modo_geo = false;
     if (pedir_red) {
       pedir_red = false;
-      if (!reduzir_rho()) break;
+      if (!reduzir_rho()) {
+        res.motivo = "rho_fim";
+        break;
+      }
       continue;
     }
 
@@ -768,7 +783,10 @@ ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const Pa
     }
     const V un = clip(axpy(xo, 1.0, d));
     const PontoAv pt = avalia(un);
-    if (pt.sem_orcamento) break;
+    if (pt.sem_orcamento) {
+      res.motivo = "orcamento";
+      break;
+    }
     if (!pt.ok) {  // ponto inválido: rejeita o passo e reduz a região de confiança
       delta = std::max(rho, 0.5 * delta_ant);
       falha();
@@ -788,6 +806,7 @@ ResultadoBL cobyqa(Avaliador& av, const Vetor& x0, const Avaliacao& a0, const Pa
       pedir_red = false;
     }
   }
+  if (res.motivo.empty()) res.motivo = parar ? "orcamento" : "iter_max";
   return res;
 }
 

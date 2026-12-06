@@ -103,7 +103,7 @@ ResultadoBL busca_local_simples(Avaliador& av, const Vetor& x0, const Avaliacao&
   };
   Vetor zc(d);
   for (size_t j = 0; j < d; ++j) zc[j] = (x0[j] - lo[j]) / (hi[j] - lo[j]);
-  ResultadoBL r{x0, a0, 0};
+  ResultadoBL r{x0, a0, 0, ""};
   double rho = p.rho_ini;
   while (rho >= p.rho_fim && av.simulacoes() + 1 < limite_sims && !av.esgotado()) {
     // Critério escalar coerente com Deb: centro viável => f, com pontos inviáveis
@@ -157,6 +157,7 @@ ResultadoBL busca_local_simples(Avaliador& av, const Vetor& x0, const Avaliacao&
     }
     ++r.iteracoes;
   }
+  r.motivo = rho < p.rho_fim ? "rho_fim" : "orcamento";
   return r;
 }
 

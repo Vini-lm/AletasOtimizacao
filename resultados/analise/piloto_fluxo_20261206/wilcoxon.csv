@@ -1,0 +1,52 @@
+instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,p_valor,p_holm,mediana_diferenca,conclusao
+genesis,Trapezoidal,de,aleatoria,1,1,0,1,0,1,1,-32.063368,sem diferença
+genesis,Trapezoidal,de_bl,de,1,1,0,1,0,1,1,-0.23744468,sem diferença
+genesis,Trapezoidal,de_cobyqa,de,1,1,0,1,0,1,1,-0.53830569,sem diferença
+genesis,Trapezoidal,de_cobyqa,de_bl,1,1,0,1,0,1,1,-0.30086102,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de,1,1,0,1,0,1,1,-0.53830569,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de_bl,1,1,0,1,0,1,1,-0.30086102,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de_cobyqa,1,0,0,0,0,1,1,0,sem diferença
+genesis,Livre,de,aleatoria,1,1,1,0,0,1,1,0.036497635,sem diferença
+genesis,Livre,de_bl,de,1,1,0,1,0,1,1,-999777.83,sem diferença
+genesis,Livre,de_cobyqa,de,1,1,0,1,0,1,1,-0.063025091,sem diferença
+genesis,Livre,de_cobyqa,de_bl,1,1,1,0,0,1,1,999777.77,sem diferença
+genesis,Livre,de_cobyqa_bl,de,1,1,0,1,0,1,1,-0.063025091,sem diferença
+genesis,Livre,de_cobyqa_bl,de_bl,1,1,1,0,0,1,1,999777.77,sem diferença
+genesis,Livre,de_cobyqa_bl,de_cobyqa,1,0,0,0,0,1,1,0,sem diferença
+genesis,Livre $\times$ Trap.,de_bl,de_bl,1,1,1,0,0,1,1,221.90029,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,1,1,1,0,0,1,1,999999.97,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,1,1,1,0,0,1,1,999999.97,sem diferença
+prometheus,Trapezoidal,de,aleatoria,1,1,1,0,0,1,1,68.259586,sem diferença
+prometheus,Trapezoidal,de_bl,de,1,1,0,1,0,1,1,-59.036397,sem diferença
+prometheus,Trapezoidal,de_cobyqa,de,1,1,0,1,0,1,1,-0.1217198,sem diferença
+prometheus,Trapezoidal,de_cobyqa,de_bl,1,1,1,0,0,1,1,58.914677,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de,1,1,0,1,0,1,1,-0.1217198,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_bl,1,1,1,0,0,1,1,58.914677,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_cobyqa,1,0,0,0,0,1,1,0,sem diferença
+prometheus,Livre,de,aleatoria,1,1,0,1,0,1,1,-999091.66,sem diferença
+prometheus,Livre,de_bl,de,1,1,0,1,0,1,1,-12.785482,sem diferença
+prometheus,Livre,de_cobyqa,de,1,1,0,1,0,1,1,-12.785482,sem diferença
+prometheus,Livre,de_cobyqa,de_bl,1,0,0,0,0,1,1,0,sem diferença
+prometheus,Livre,de_cobyqa_bl,de,1,1,0,1,0,1,1,-12.785482,sem diferença
+prometheus,Livre,de_cobyqa_bl,de_bl,1,0,0,0,0,1,1,0,sem diferença
+prometheus,Livre,de_cobyqa_bl,de_cobyqa,1,0,0,0,0,1,1,0,sem diferença
+prometheus,Livre $\times$ Trap.,de_bl,de_bl,1,1,1,0,0,1,1,134.22693,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,1,1,1,0,0,1,1,75.312255,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,1,1,1,0,0,1,1,75.312255,sem diferença
+lince,Trapezoidal,de,aleatoria,1,1,0,1,0,1,1,-50.453635,sem diferença
+lince,Trapezoidal,de_bl,de,1,1,1,0,0,1,1,16.372584,sem diferença
+lince,Trapezoidal,de_cobyqa,de,1,1,1,0,0,1,1,38.373675,sem diferença
+lince,Trapezoidal,de_cobyqa,de_bl,1,1,1,0,0,1,1,22.001091,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de,1,1,1,0,0,1,1,38.373675,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_bl,1,1,1,0,0,1,1,22.001091,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_cobyqa,1,0,0,0,0,1,1,0,sem diferença
+lince,Livre,de,aleatoria,1,1,1,0,0,1,1,0.062212955,sem diferença
+lince,Livre,de_bl,de,1,1,0,1,0,1,1,-999714.38,sem diferença
+lince,Livre,de_cobyqa,de,1,1,0,1,0,1,1,-999714.38,sem diferença
+lince,Livre,de_cobyqa,de_bl,1,0,0,0,0,1,1,0,sem diferença
+lince,Livre,de_cobyqa_bl,de,1,1,0,1,0,1,1,-999714.38,sem diferença
+lince,Livre,de_cobyqa_bl,de_bl,1,0,0,0,0,1,1,0,sem diferença
+lince,Livre,de_cobyqa_bl,de_cobyqa,1,0,0,0,0,1,1,0,sem diferença
+lince,Livre $\times$ Trap.,de_bl,de_bl,1,1,1,0,0,1,1,146.88136,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,1,1,1,0,0,1,1,124.88027,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,1,1,1,0,0,1,1,124.88027,sem diferença

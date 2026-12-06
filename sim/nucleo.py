@@ -203,9 +203,18 @@ class Instancia:
         if flutter and type(aj.aleta).__name__ == "TrapezoidalFins":
             # conferência com a função do próprio RocketPy (ela só aceita trapezoidais)
             from rocketpy.utilities import fin_flutter_analysis
-            _, sf = fin_flutter_analysis(flutter["espessura"], flutter["G"], fl,
-                                         see_prints=False, see_graphs=False)
+            mach_flutter, _ = fin_flutter_analysis(flutter["espessura"], flutter["G"], fl,
+                                                    see_prints=False, see_graphs=False)
             tt = np.linspace(t_tr, t_ap, n_amostras)
-            r["rocketpy_flutter_sf_min"] = float(min(sf(t) for t in tt))
+            # A Function retornada por fin_flutter_analysis interpola o quociente entre nós;
+            # o spline pode cruzar zero embora os dois Mach sejam positivos. Recalcula a razão
+            # pontualmente, como v_flutter/v, para medir o mínimo físico sem o overshoot.
+            mach_voo = np.array([float(fl.mach_number(t)) for t in tt])
+            mach_flutter_t = np.array([float(mach_flutter(t)) for t in tt])
+            validos = np.isfinite(mach_voo) & (mach_voo > 0) & np.isfinite(mach_flutter_t)
+            if not validos.any():
+                raise ValueError("sem amostras positivas de Mach para conferir flutter")
+            sf = mach_flutter_t[validos] / mach_voo[validos]
+            r["rocketpy_flutter_sf_min"] = float(sf.min())
         r["tempo_s"] = time.perf_counter() - t0
         return r

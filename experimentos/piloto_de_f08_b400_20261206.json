@@ -1,0 +1,15 @@
+{
+  "nome": "piloto_de_f08_b400_20261206",
+  "instancias": ["genesis", "prometheus", "lince"],
+  "representacoes": ["trapezoidal", "livre"],
+  "metodos": ["de"],
+  "sementes": [101, 102, 103],
+  "orcamento": 400,
+  "fracao_busca_local": 0.2,
+  "processos": 10,
+  "execucoes_paralelas": 6,
+  "indice_alvo": 0,
+  "F": 0.8,
+  "CR": 0.9,
+  "fator_populacao": 5
+}

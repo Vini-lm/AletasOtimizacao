@@ -1,0 +1,28 @@
+instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,p_valor,p_holm,mediana_diferenca,conclusao
+genesis,Trapezoidal,de_cobyqa,de_bl,3,3,1,5,1,0.5,1,-0.057501536,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de_bl,3,2,0,3,0,0.5,1,-0.057501536,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de_cobyqa,3,1,0,1,0,1,1,0,sem diferença
+genesis,Livre,de_cobyqa,de_bl,3,3,0,6,0,0.25,1,-1.2478321,sem diferença
+genesis,Livre,de_cobyqa_bl,de_bl,3,3,0,6,0,0.25,1,-1.2478321,sem diferença
+genesis,Livre,de_cobyqa_bl,de_cobyqa,3,0,0,0,0,1,1,0,sem diferença
+genesis,Livre $\times$ Trap.,de_bl,de_bl,3,3,6,0,0,0.25,0.75,4.1068785,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,3,3,6,0,0,0.25,0.75,0.14981959,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,3,3,6,0,0,0.25,0.75,0.14981959,sem diferença
+prometheus,Trapezoidal,de_cobyqa,de_bl,3,3,6,0,0,0.25,1,1.1996478,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_bl,3,3,4,2,2,0.75,1,0.0770435,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_cobyqa,3,1,0,1,0,1,1,0,sem diferença
+prometheus,Livre,de_cobyqa,de_bl,3,3,5,1,1,0.5,1,23.883646,sem diferença
+prometheus,Livre,de_cobyqa_bl,de_bl,3,3,5,1,1,0.5,1,23.883646,sem diferença
+prometheus,Livre,de_cobyqa_bl,de_cobyqa,3,0,0,0,0,1,1,0,sem diferença
+prometheus,Livre $\times$ Trap.,de_bl,de_bl,3,3,0,6,0,0.25,0.75,-392.34582,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,3,3,0,6,0,0.25,0.75,-368.53922,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,3,3,0,6,0,0.25,0.75,-368.53922,sem diferença
+lince,Trapezoidal,de_cobyqa,de_bl,3,3,6,0,0,0.25,1,1.4364366,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_bl,3,1,1,0,0,1,1,0,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_cobyqa,3,2,0,3,0,0.5,1,-1.4364366,sem diferença
+lince,Livre,de_cobyqa,de_bl,3,1,1,0,0,1,1,0,sem diferença
+lince,Livre,de_cobyqa_bl,de_bl,3,1,1,0,0,1,1,0,sem diferença
+lince,Livre,de_cobyqa_bl,de_cobyqa,3,0,0,0,0,1,1,0,sem diferença
+lince,Livre $\times$ Trap.,de_bl,de_bl,3,3,6,0,0,0.25,0.75,85.952656,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,3,3,6,0,0,0.25,0.75,84.516219,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,3,3,6,0,0,0.25,0.75,85.952656,sem diferença

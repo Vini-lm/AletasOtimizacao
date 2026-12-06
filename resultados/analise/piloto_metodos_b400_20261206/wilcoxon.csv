@@ -1,0 +1,52 @@
+instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,p_valor,p_holm,mediana_diferenca,conclusao
+genesis,Trapezoidal,de,aleatoria,3,3,1,5,1,0.5,1,-1.2282276,sem diferença
+genesis,Trapezoidal,de_bl,de,3,3,0,6,0,0.25,1,-0.2045018,sem diferença
+genesis,Trapezoidal,de_cobyqa,de,3,3,0,6,0,0.25,1,-0.057501536,sem diferença
+genesis,Trapezoidal,de_cobyqa,de_bl,3,3,4,2,2,0.75,1,0.0060918054,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de,3,3,0,6,0,0.25,1,-0.14357618,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de_bl,3,3,2,4,2,0.75,1,-0.0078166458,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de_cobyqa,3,2,0,3,0,0.5,1,-0.013908451,sem diferença
+genesis,Livre,de,aleatoria,3,3,0,6,0,0.25,1,-9.056873,sem diferença
+genesis,Livre,de_bl,de,3,3,0,6,0,0.25,1,-2.6962762,sem diferença
+genesis,Livre,de_cobyqa,de,3,3,1,5,1,0.5,1,-2.3781855,sem diferença
+genesis,Livre,de_cobyqa,de_bl,3,3,3,3,3,1,1,-0.19523119,sem diferença
+genesis,Livre,de_cobyqa_bl,de,3,3,1,5,1,0.5,1,-2.3781855,sem diferença
+genesis,Livre,de_cobyqa_bl,de_bl,3,3,3,3,3,1,1,-0.19523119,sem diferença
+genesis,Livre,de_cobyqa_bl,de_cobyqa,3,0,0,0,0,1,1,0,sem diferença
+genesis,Livre $\times$ Trap.,de_bl,de_bl,3,3,6,0,0,0.25,0.75,0.23425919,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,3,3,4,2,2,0.75,0.75,0.0016588246,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,3,3,4,2,2,0.75,0.75,0.0016588246,sem diferença
+prometheus,Trapezoidal,de,aleatoria,3,3,0,6,0,0.25,1,-70.734397,sem diferença
+prometheus,Trapezoidal,de_bl,de,3,3,3,3,3,1,1,-16.150927,sem diferença
+prometheus,Trapezoidal,de_cobyqa,de,3,3,5,1,1,0.5,1,31.919231,sem diferença
+prometheus,Trapezoidal,de_cobyqa,de_bl,3,3,6,0,0,0.25,1,16.133908,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de,3,3,5,1,1,0.5,1,22.949835,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_bl,3,2,3,0,0,0.5,1,5.8596623,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_cobyqa,3,3,0,6,0,0.25,1,-8.9693962,sem diferença
+prometheus,Livre,de,aleatoria,3,3,0,6,0,0.25,1,-720.90606,sem diferença
+prometheus,Livre,de_bl,de,3,3,0,6,0,0.25,1,-70.405612,sem diferença
+prometheus,Livre,de_cobyqa,de,3,3,0,6,0,0.25,1,-34.089429,sem diferença
+prometheus,Livre,de_cobyqa,de_bl,3,3,6,0,0,0.25,1,61.114269,sem diferença
+prometheus,Livre,de_cobyqa_bl,de,3,3,0,6,0,0.25,1,-66.14289,sem diferença
+prometheus,Livre,de_cobyqa_bl,de_bl,3,3,6,0,0,0.25,1,8.0444357,sem diferença
+prometheus,Livre,de_cobyqa_bl,de_cobyqa,3,3,0,6,0,0.25,1,-49.805332,sem diferença
+prometheus,Livre $\times$ Trap.,de_bl,de_bl,3,3,0,6,0,0.25,0.75,-462.52279,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,3,3,0,6,0,0.25,0.75,-434.25721,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,3,3,0,6,0,0.25,0.75,-464.11973,sem diferença
+lince,Trapezoidal,de,aleatoria,3,3,0,6,0,0.25,1,-45.1251,sem diferença
+lince,Trapezoidal,de_bl,de,3,3,0,6,0,0.25,1,-6.407796,sem diferença
+lince,Trapezoidal,de_cobyqa,de,3,3,5,1,1,0.5,1,9.0252343,sem diferença
+lince,Trapezoidal,de_cobyqa,de_bl,3,3,6,0,0,0.25,1,21.106223,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de,3,3,4,2,2,0.75,1,2.0816246,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_bl,3,2,3,0,0,0.5,1,14.162613,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_cobyqa,3,3,0,6,0,0.25,1,-6.9436097,sem diferença
+lince,Livre,de,aleatoria,3,3,0,6,0,0.25,1,-13.827755,sem diferença
+lince,Livre,de_bl,de,3,3,0,6,0,0.25,1,-17.795211,sem diferença
+lince,Livre,de_cobyqa,de,3,3,0,6,0,0.25,1,-6.3982978,sem diferença
+lince,Livre,de_cobyqa,de_bl,3,3,6,0,0,0.25,1,12.047282,sem diferença
+lince,Livre,de_cobyqa_bl,de,3,3,0,6,0,0.25,1,-6.3982978,sem diferença
+lince,Livre,de_cobyqa_bl,de_bl,3,3,6,0,0,0.25,1,12.047282,sem diferença
+lince,Livre,de_cobyqa_bl,de_cobyqa,3,0,0,0,0,1,1,0,sem diferença
+lince,Livre $\times$ Trap.,de_bl,de_bl,3,3,6,0,0,0.25,0.75,84.019224,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,3,3,6,0,0,0.25,0.75,84.516219,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,3,3,6,0,0,0.25,0.75,90.873927,sem diferença

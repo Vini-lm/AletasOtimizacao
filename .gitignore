@@ -5,3 +5,5 @@ __pycache__/
 resultados/tmp/
 resultados/logs/
 build-dev/
+
+scripts

@@ -39,7 +39,9 @@ TESTE(conferencia_com_rocketpy) {
       double sf_rp = NAN, e_fl = NAN;
       if (r.contains("rocketpy_flutter_sf_min")) {  // a função do RocketPy só aceita trapezoidais
         sf_rp = r["rocketpy_flutter_sf_min"].get<double>();
-        e_fl = 100 * std::fabs(a.sf_flutter - sf_rp) / sf_rp;
+        CHECA(std::isfinite(sf_rp));
+        CHECA(sf_rp > 0.0);
+        e_fl = 100 * std::fabs(a.sf_flutter - sf_rp) / std::fabs(sf_rp);
         CHECA(e_fl <= 1.0);
       } else {
         CHECA(rep == Representacao::Livre);

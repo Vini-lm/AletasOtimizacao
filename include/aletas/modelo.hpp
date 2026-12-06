@@ -99,6 +99,9 @@ class Problema {
   Avaliacao avaliar_geometria_invalida(const Vetor& x) const;
   Avaliacao avaliar_resposta(const Vetor& x, const json& resp) const;
   Vetor limitar(Vetor x) const;  // projeta na caixa [L, U]
+  // Reparo de geometria inválida (docs/MODELAGEM.md): caixa, ordem angular dos vértices
+  // livres, escala da envergadura, espessura e posição dentro do corpo.
+  Vetor reparar(Vetor x) const;
   const Instancia& instancia() const { return in_; }
   Representacao representacao() const { return rep_; }
   double alvo() const { return alvo_; }

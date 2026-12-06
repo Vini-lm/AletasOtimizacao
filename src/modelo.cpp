@@ -281,6 +281,48 @@ Vetor Problema::limitar(Vetor x) const {
   return x;
 }
 
+Vetor Problema::reparar(Vetor x) const {
+  x = limitar(x);
+  const double cr = x[0];
+  const double s0 = in_.s0, t0 = in_.t0, cr0 = in_.cr0;
+  const bool trap = rep_ == Representacao::Trapezoidal;
+  if (!trap) {
+    // 1) Ordena os vértices livres pelo ângulo em torno do meio da raiz (C_r/2, 0), do
+    //    bordo de ataque para o de fuga: o polígono fica estrelado em relação a esse ponto,
+    //    logo simples (sem autointerseção).
+    const int k = cfg_.vertices_livres;
+    std::vector<std::pair<double, std::pair<double, double>>> pts;
+    for (int i = 0; i < k; ++i) {
+      const double u = x[static_cast<size_t>(3 + 2 * i)], v = x[static_cast<size_t>(4 + 2 * i)];
+      pts.push_back({std::atan2(v, u - 0.5), {u, v}});
+    }
+    std::sort(pts.begin(), pts.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    for (int i = 0; i < k; ++i) {
+      x[static_cast<size_t>(3 + 2 * i)] = pts[static_cast<size_t>(i)].second.first;
+      x[static_cast<size_t>(4 + 2 * i)] = pts[static_cast<size_t>(i)].second.second;
+    }
+    // 2) Envergadura dentro de [0,5; 1,5]·S_0: escala todos os v.
+    double vmax = 0;
+    for (int i = 0; i < k; ++i) vmax = std::max(vmax, x[static_cast<size_t>(4 + 2 * i)]);
+    const double s = cr * vmax;
+    const double alvo = std::clamp(s, cfg_.fator_min * s0 * 1.0001, cfg_.fator_max * s0 * 0.9999);
+    if (s > 0 && std::fabs(alvo - s) > 0)
+      for (int i = 0; i < k; ++i) x[static_cast<size_t>(4 + 2 * i)] *= alvo / s;
+  }
+  // 3) Espessura dentro de [max(2 mm, 0,5 t_0); 1,5 t_0].
+  const size_t it = trap ? 5 : 2;
+  const double tmin = std::max(cfg_.espessura_minima, cfg_.fator_min * t0);
+  x[it] = std::clamp(x[it] * cr, tmin * 1.0001, cfg_.fator_max * t0 * 0.9999) / cr;
+  // 4) Posição: a raiz fica entre a cauda e a base da coifa.
+  const size_t ib = trap ? 4 : 1;
+  const double s_ = in_.sinal, p0 = in_.posicao0;
+  const double xb_min = std::max(lo_[ib], s_ * (p0 - in_.z_coifa_base));
+  const double xb_max = std::min(hi_[ib], s_ * (p0 - in_.z_cauda) - cr);
+  if (xb_min <= xb_max) x[ib] = std::clamp(x[ib], xb_min, xb_max);
+  (void)cr0;
+  return limitar(x);
+}
+
 json Problema::pedido(const Vetor& x, bool passo_fino) const {
   for (double g : g_geo(x))
     if (g > 1e-12) return json();  // geometria inválida: não simula

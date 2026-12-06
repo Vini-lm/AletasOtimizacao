@@ -99,6 +99,9 @@ class Problema {
   Avaliacao avaliar_geometria_invalida(const Vetor& x) const;
   Avaliacao avaliar_resposta(const Vetor& x, const json& resp) const;
   Vetor limitar(Vetor x) const;  // projeta na caixa [L, U]
+  // Índice da primeira variável fora de [L, U] (com folga relativa `tol`), ou -1 se todas estão
+  // dentro. Os algoritmos sempre projetam na caixa; isto protege entradas manuais (`validar`).
+  int fora_dos_limites(const Vetor& x, double tol = 1e-9) const;
   // Reparo de geometria inválida (docs/MODELAGEM.md): caixa, ordem angular dos vértices
   // livres, escala da envergadura, espessura e posição dentro do corpo.
   Vetor reparar(Vetor x) const;

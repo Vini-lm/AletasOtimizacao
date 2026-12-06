@@ -276,6 +276,14 @@ Vetor Problema::g_geo(const Vetor& x) const {
   };
 }
 
+int Problema::fora_dos_limites(const Vetor& x, double tol) const {
+  for (size_t i = 0; i < x.size() && i < lo_.size(); ++i) {
+    const double folga = tol * std::max(1.0, hi_[i] - lo_[i]);
+    if (x[i] < lo_[i] - folga || x[i] > hi_[i] + folga) return static_cast<int>(i);
+  }
+  return -1;
+}
+
 Vetor Problema::limitar(Vetor x) const {
   for (size_t i = 0; i < x.size(); ++i) x[i] = std::clamp(x[i], lo_[i], hi_[i]);
   return x;

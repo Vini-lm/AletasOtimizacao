@@ -142,6 +142,21 @@ void rodar_experimento(const ConfigExperimento& cfg) {
   const std::string dir_conv = dir + "/convergencia";
   fs::create_directories(dir_conv);
   const std::string arq = dir + "/resumo.csv";
+  // Retomada segura: os parâmetros que mudam o resultado ficam gravados na pasta; retomar com
+  // valores diferentes misturaria execuções incompatíveis no mesmo resumo.csv.
+  const json params = {{"orcamento", cfg.orcamento},   {"fracao_busca_local", cfg.fracao_busca_local},
+                       {"indice_alvo", cfg.indice_alvo}, {"F", cfg.F},
+                       {"CR", cfg.CR},                 {"fator_populacao", cfg.fator_populacao}};
+  const std::string arq_params = dir + "/parametros.json";
+  if (fs::exists(arq_params)) {
+    std::ifstream f(arq_params);
+    const json antigo = json::parse(f);
+    if (antigo != params)
+      throw std::runtime_error("parâmetros diferentes dos gravados em " + arq_params + " (" + antigo.dump() +
+                               "); use outro \"nome\" no experimento");
+  } else {
+    std::ofstream(arq_params) << params.dump(2) << "\n";
+  }
   std::set<std::string> feitas;
   if (fs::exists(arq)) {
     std::ifstream f(arq);

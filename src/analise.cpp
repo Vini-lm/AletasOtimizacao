@@ -198,13 +198,18 @@ void analisar(const ConfigExperimento& cfg) {
     }
 
   // ------------------------------------------------ Wilcoxon pareado por semente
+  // Cada pergunta (par de métodos, ou livre x trapezoidal) é testada em vários casos
+  // (instância x representação). O p-valor é ajustado por Holm dentro de cada pergunta, para
+  // controlar o erro de família; a coluna "Vence" usa o p ajustado.
   const std::vector<std::pair<std::string, std::string>> comparacoes = {
       {"de", "aleatoria"}, {"de_bl", "de"}, {"de_cobyqa", "de"}, {"de_cobyqa", "de_bl"}};
-  std::ofstream wcsv(dir_a + "/wilcoxon.csv");
-  wcsv << "instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,"
-          "p_valor,mediana_diferenca,conclusao\n";
-  std::ofstream wtex(dir_t + "/tab_wilcoxon.tex");
-  wtex << "% Gerado por: aletas analisar. Diferença = A - B no valor de Deb (f se viável; 1e6 + V se inviável).\n";
+  struct LinhaW {
+    std::string inst, ra, ma, rb, mb, rotulo, familia;
+    size_t pares = 0;
+    ResultadoWilcoxon w;
+    double md = 0, p_holm = 1;
+  };
+  std::vector<LinhaW> lw;
   auto por_semente = [&](const std::string& i, const std::string& r, const std::string& m) {
     std::map<int, double> v;
     const auto it = grupos.find({i, r, m});
@@ -219,24 +224,48 @@ void analisar(const ConfigExperimento& cfg) {
     for (const auto& [s, va] : a)
       if (b.count(s)) d.push_back(va - b.at(s));
     if (d.empty()) return;
-    const auto w = wilcoxon_pareado(d);
-    const double md = mediana(d);
-    std::string conc = "sem diferença";
-    if (w.p < 0.05) conc = md < 0 || (md == 0 && w.w_menos > w.w_mais) ? "A melhor" : "B melhor";
-    wcsv << std::setprecision(8) << i << "," << rotulo << "," << ma << "," << mb << "," << d.size()
-         << "," << w.n << "," << w.w_mais << "," << w.w_menos << "," << w.estatistica << "," << w.p
-         << "," << md << "," << conc << "\n";
-    wtex << nome_inst(i) << " & " << rotulo << " & " << nome_met(ma) << (ra != rb ? " (" + nome_rep(ra) + ")" : "")
-         << " $\\times$ " << nome_met(mb) << (ra != rb ? " (" + nome_rep(rb) + ")" : "") << " & " << w.n
-         << " & " << br(w.estatistica, 1) << " & " << br(w.p, 4) << " & "
-         << (conc == "A melhor" ? "A" : conc == "B melhor" ? "B" : "--") << " \\\\\n";
+    LinhaW l{i, ra, ma, rb, mb, rotulo, ma + "|" + mb + "|" + (ra == rb ? "mesma" : "livre_trap"), d.size(),
+             wilcoxon_pareado(d), mediana(d), 1};
+    lw.push_back(l);
   };
   for (const auto& inst : cfg.instancias) {
-    if (&inst != &cfg.instancias.front()) wtex << "\\midrule\n";
     for (const auto& rep : cfg.representacoes)
       for (const auto& [ma, mb] : comparacoes) comparar(inst, rep, ma, rep, mb, nome_rep(rep));
     for (const std::string m : {"de_bl", "de_cobyqa"})
       comparar(inst, "livre", m, "trapezoidal", m, "Livre $\\times$ Trap.");
+  }
+  {  // Holm por família: p_(k) ajustado = max_{j<=k} min(1, (m - j + 1) p_(j))
+    std::map<std::string, std::vector<size_t>> fam;
+    for (size_t k = 0; k < lw.size(); ++k) fam[lw[k].familia].push_back(k);
+    for (auto& [nome, idx] : fam) {
+      std::sort(idx.begin(), idx.end(), [&](size_t x, size_t y) { return lw[x].w.p < lw[y].w.p; });
+      double acum = 0;
+      for (size_t r = 0; r < idx.size(); ++r) {
+        acum = std::max(acum, std::min(1.0, static_cast<double>(idx.size() - r) * lw[idx[r]].w.p));
+        lw[idx[r]].p_holm = acum;
+      }
+    }
+  }
+  std::ofstream wcsv(dir_a + "/wilcoxon.csv");
+  wcsv << "instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,"
+          "p_valor,p_holm,mediana_diferenca,conclusao\n";
+  std::ofstream wtex(dir_t + "/tab_wilcoxon.tex");
+  wtex << "% Gerado por: aletas analisar. Diferença = A - B no valor de Deb (f se viável; 1e6 + V se inviável).\n";
+  std::string inst_w;
+  for (const auto& l : lw) {
+    std::string conc = "sem diferença";
+    if (l.p_holm < 0.05)
+      conc = l.md < 0 || (l.md == 0 && l.w.w_menos > l.w.w_mais) ? "A melhor" : "B melhor";
+    wcsv << std::setprecision(8) << l.inst << "," << l.rotulo << "," << l.ma << "," << l.mb << "," << l.pares
+         << "," << l.w.n << "," << l.w.w_mais << "," << l.w.w_menos << "," << l.w.estatistica << "," << l.w.p
+         << "," << l.p_holm << "," << l.md << "," << conc << "\n";
+    if (!inst_w.empty() && l.inst != inst_w) wtex << "\\midrule\n";
+    inst_w = l.inst;
+    wtex << nome_inst(l.inst) << " & " << l.rotulo << " & " << nome_met(l.ma)
+         << (l.ra != l.rb ? " (" + nome_rep(l.ra) + ")" : "") << " $\\times$ " << nome_met(l.mb)
+         << (l.ra != l.rb ? " (" + nome_rep(l.rb) + ")" : "") << " & " << l.w.n << " & "
+         << br(l.w.estatistica, 1) << " & " << br(l.w.p, 4) << " & " << br(l.p_holm, 4) << " & "
+         << (conc == "A melhor" ? "A" : conc == "B melhor" ? "B" : "--") << " \\\\\n";
   }
 
   // ------------------------------------------------ curvas medianas de convergência

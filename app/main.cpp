@@ -58,6 +58,12 @@ int main(int argc, char** argv) {
         while (std::getline(ss, t, ';')) x.push_back(std::stod(t));
         if (static_cast<int>(x.size()) != pr.dimensao())
           throw std::runtime_error("--x precisa de " + std::to_string(pr.dimensao()) + " valores");
+        if (const int i = pr.fora_dos_limites(x); i >= 0) {
+          const auto k = static_cast<size_t>(i);
+          throw std::runtime_error("--x fora dos limites: " + pr.nomes_variaveis()[k] + " = " +
+                                   std::to_string(x[k]) + " (faixa [" + std::to_string(pr.inferior()[k]) +
+                                   ", " + std::to_string(pr.superior()[k]) + "])");
+        }
       }
       const Validacao v = validar(pr, sim, x);
       std::cout << v.para_json().dump(2) << "\n";

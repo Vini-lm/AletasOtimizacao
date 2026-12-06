@@ -134,8 +134,10 @@ class Instancia:
         t0 = time.perf_counter()
         aj = Ajuste(candidato)
         rocket = self.mod.foguete(self.motor, aj)
-        # Triagem: foguete estaticamente instável na partida (SM(0) < 0) é inviável com
-        # certeza e o integrador pode levar minutos tumbando; devolve só a margem estática.
+        # Triagem: foguete estaticamente instável na partida (SM(0) < 0) é inviável e o
+        # integrador pode levar minutos tumbando; devolve só a margem estática. É seguro porque,
+        # nas 12 instâncias aprovadas, a SM sobe no máximo 0,23 cal entre a ignição e a saída do
+        # trilho, bem menos que SM_min = 1,5.
         sm0 = float(rocket.static_margin(0))
         if sm0 < 0:
             ts_q = np.linspace(0.0, float(self.motor.burn_out_time), 60)
@@ -145,14 +147,17 @@ class Instancia:
                     "tempo_s": time.perf_counter() - t0}
         kw = dict(self.mod.VOO)
         kw["terminate_on_apogee"] = True
-        if passo_fino:
+        n_sm = 60
+        if passo_fino:  # validação: passo menor e amostragem 10x mais densa das restrições
             kw["max_time_step"] = 0.01
+            n_sm = 600
+            n_amostras = max(n_amostras, 2000)
         fl = Flight(rocket=rocket, environment=self.env, **kw)
 
         t_ap = float(fl.apogee_time)
         t_tr = float(fl.out_of_rail_time)
         t_q = float(min(self.motor.burn_out_time, t_ap))
-        ts_sm = np.linspace(t_tr, max(t_q, t_tr), 60)
+        ts_sm = np.linspace(t_tr, max(t_q, t_tr), n_sm)
         sm = np.array([rocket.static_margin(t) for t in ts_sm])
         ts = np.linspace(0.0, t_ap, n_amostras)
         z = np.array([fl.z(t) for t in ts])

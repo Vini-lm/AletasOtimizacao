@@ -73,6 +73,17 @@ TESTE(trapezoidal_para_vertices) {
   CHECA_PERTO(pr.espessura({0.3, 0.5, 0.1, 0.4, 0.0, 0.01}), 0.003, 1e-15);
 }
 
+TESTE(fora_dos_limites) {  // X_B = -0,2 m está fora de ±0,5 C_r0 = ±0,1 m
+  Problema pr(inst_genesis(), Representacao::Trapezoidal, 3000);
+  Vetor x = pr.x_original();
+  CHECA(pr.fora_dos_limites(x) == -1);
+  x[4] = -0.2;
+  CHECA(pr.fora_dos_limites(x) == 4);
+  CHECA(pr.fora_dos_limites(pr.limitar(x)) == -1);
+  x[4] = pr.superior()[4] * (1 + 1e-12);  // erro de arredondamento é tolerado
+  CHECA(pr.fora_dos_limites(x) == -1);
+}
+
 TESTE(livre_original_mesma_forma) {
   Problema tr(inst_genesis(), Representacao::Trapezoidal, 3000);
   Problema lv(inst_genesis(), Representacao::Livre, 3000);

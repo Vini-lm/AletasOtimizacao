@@ -1,0 +1,25 @@
+{
+  "nome": "fumaca",
+  "instancias": [
+    "genesis"
+  ],
+  "representacoes": [
+    "trapezoidal",
+    "livre"
+  ],
+  "metodos": [
+    "original",
+    "aleatoria",
+    "de",
+    "de_bl",
+    "de_cobyqa"
+  ],
+  "sementes": [
+    1,
+    2
+  ],
+  "orcamento": 40,
+  "fracao_busca_local": 0.3,
+  "processos": 8,
+  "execucoes_paralelas": 4
+}

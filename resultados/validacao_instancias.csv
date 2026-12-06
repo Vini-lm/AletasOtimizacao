@@ -1,0 +1,4 @@
+instancia,apogeu_simulado_m,apogeu_publicado_m,erro_rel_pct,aprovada,sm_trilho_cal,v_max_m_s,tempo_s,obs
+genesis,3046.16,3076.45,0.985,sim,3.529,293.94,0.16,
+lince,3285.26,3284.12,0.035,sim,3.078,321.91,0.18,
+prometheus,4181.05,4190.05,0.215,sim,1.089,330.27,0.24,

@@ -1,0 +1,161 @@
+"""Núcleo de simulação com RocketPy (único código Python do projeto).
+
+Monta o foguete de uma instância (``instancias/<nome>/foguete.py``) trocando a aleta
+original pela aleta candidata enviada pelo programa C++, simula o voo até o apogeu e
+devolve as grandezas brutas do voo. Toda a análise (objetivo, restrições, flutter,
+massa e arrasto das aletas) é feita no C++; aqui só se aplica o que o C++ calculou.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+from rocketpy import Flight, Function
+
+RAIZ = Path(__file__).resolve().parent.parent
+GRADE_MACH = np.round(np.arange(0.0, 3.0001, 0.02), 4)
+
+
+def diretorio_instancia(nome: str) -> Path:
+    d = Path(nome)
+    return d if d.is_dir() else RAIZ / "instancias" / nome
+
+
+def carregar_instancia(nome: str):
+    """Importa ``foguete.py`` e lê ``instancia.json`` da instância."""
+    d = diretorio_instancia(nome)
+    spec = importlib.util.spec_from_file_location(f"instancia_{d.name}", d / "foguete.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    meta = json.loads((d / "instancia.json").read_text(encoding="utf-8"))
+    return mod, meta
+
+
+class Ajuste:
+    """Intermediário entre ``foguete.py`` e o candidato.
+
+    ``foguete.py`` passa por aqui os valores do exemplo original (massa, CG, inércia,
+    curvas de arrasto e aletas). Sem candidato, devolve exatamente o original, o que
+    reproduz o exemplo. Com candidato, devolve os valores já ajustados pelo C++.
+    """
+
+    def __init__(self, candidato: dict | None = None):
+        self.c = candidato or {}
+        self.base: dict = {}
+        self.aleta = None
+
+    def massa(self, m):
+        self.base["massa"] = m
+        return self.c.get("massa", m)
+
+    def cg(self, x):
+        self.base["cg_sem_motor"] = x
+        return self.c.get("cg_sem_motor", x)
+
+    def inercia(self, inercia):
+        self.base["inercia"] = list(inercia)
+        return tuple(self.c.get("inercia", inercia))
+
+    def arrasto(self, fonte, tipo: str):
+        base = fonte if isinstance(fonte, Function) else Function(fonte)
+        self.base[f"arrasto_{tipo}"] = [float(base(m)) for m in GRADE_MACH]
+        dcd = self.c.get("delta_cd")
+        if not dcd:
+            return fonte
+        mach = np.asarray(dcd["mach"], dtype=float)
+        cd = np.array([base(m) for m in mach]) + np.asarray(dcd["cd"], dtype=float)
+        return Function(np.column_stack([mach, cd]), "Mach", "Cd",
+                        interpolation="linear", extrapolation="constant")
+
+    def aletas(self, rocket, **orig):
+        self.base["aletas"] = {k: v for k, v in orig.items() if k != "airfoil"}
+        self.base["aletas"]["aerofolio"] = orig.get("airfoil") is not None
+        cand = self.c.get("aletas")
+        if cand is None:
+            self.aleta = rocket.add_trapezoidal_fins(**orig)
+        elif cand["tipo"] == "trapezoidal":
+            self.aleta = rocket.add_trapezoidal_fins(
+                n=orig["n"], span=cand["span"], root_chord=cand["root_chord"],
+                tip_chord=cand["tip_chord"], sweep_length=cand["sweep_length"],
+                position=cand["posicao"], cant_angle=orig.get("cant_angle", 0.0))
+        else:
+            self.aleta = rocket.add_free_form_fins(
+                n=orig["n"], shape_points=[tuple(p) for p in cand["pontos"]],
+                position=cand["posicao"], cant_angle=orig.get("cant_angle", 0.0))
+        return self.aleta
+
+
+class Instancia:
+    """Ambiente e motor carregados uma vez; cada simulação remonta só o foguete."""
+
+    def __init__(self, nome: str):
+        self.mod, self.meta = carregar_instancia(nome)
+        self.env = self.mod.ambiente()
+        self.motor = self.mod.motor()
+
+    def descrever(self) -> dict:
+        aj = Ajuste(None)
+        rocket = self.mod.foguete(self.motor, aj)
+        a = aj.aleta
+        return {
+            "base": aj.base,
+            "grade_mach": GRADE_MACH.tolist(),
+            "raio": rocket.radius,
+            "orientacao": rocket.coordinate_system_orientation,
+            "aleta_original": {"area": a.Af, "span": a.span, "root_chord": a.root_chord},
+            "meta": self.meta,
+        }
+
+    def simular(self, candidato: dict | None = None, passo_fino: bool = False,
+                flutter: dict | None = None, n_amostras: int = 200) -> dict:
+        t0 = time.perf_counter()
+        aj = Ajuste(candidato)
+        rocket = self.mod.foguete(self.motor, aj)
+        kw = dict(self.mod.VOO)
+        kw["terminate_on_apogee"] = True
+        if passo_fino:
+            kw["max_time_step"] = 0.01
+        fl = Flight(rocket=rocket, environment=self.env, **kw)
+
+        t_ap = float(fl.apogee_time)
+        t_tr = float(fl.out_of_rail_time)
+        t_q = float(min(self.motor.burn_out_time, t_ap))
+        ts_sm = np.linspace(t_tr, max(t_q, t_tr), 60)
+        sm = np.array([rocket.static_margin(t) for t in ts_sm])
+        ts = np.linspace(0.0, t_ap, n_amostras)
+        z = np.array([fl.z(t) for t in ts])
+        w3 = np.array([fl.w3(t) for t in ts])
+        r = {
+            "apogeu": float(fl.apogee - self.env.elevation),
+            "t_apogeu": t_ap,
+            "t_trilho": t_tr,
+            "t_queima": float(self.motor.burn_out_time),
+            "v_trilho": float(fl.out_of_rail_velocity),
+            "sm_trilho": float(rocket.static_margin(t_tr)),
+            "sm_min": float(sm.min()),
+            "sm_max": float(sm.max()),
+            "v_max": float(fl.max_speed),
+            "mach_max": float(fl.max_mach_number),
+            "p_max_hz": float(np.abs(w3).max() / (2 * math.pi)),
+            "area_aleta": float(aj.aleta.Af),
+            "serie": {
+                "t": ts.tolist(),
+                "v": [float(fl.speed(t)) for t in ts],
+                "mach": [float(fl.mach_number(t)) for t in ts],
+                "pressao": [float(self.env.pressure(h)) for h in z],
+                "a_som": [float(self.env.speed_of_sound(h)) for h in z],
+            },
+        }
+        if flutter:  # conferência com a função do próprio RocketPy (só trapezoidais)
+            from rocketpy.utilities import fin_flutter_analysis
+            _, sf = fin_flutter_analysis(flutter["espessura"], flutter["G"], fl,
+                                         see_prints=False, see_graphs=False)
+            tt = np.linspace(t_tr, t_ap, n_amostras)
+            r["rocketpy_flutter_sf_min"] = float(min(sf(t) for t in tt))
+        r["tempo_s"] = time.perf_counter() - t0
+        return r

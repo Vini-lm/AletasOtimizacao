@@ -10,7 +10,9 @@ from rocketpy import Environment, GenericMotor, Rocket
 D = Path(__file__).resolve().parent
 COMUM = D.parent / "_comum"
 
-VOO = dict(inclination=80, heading=75, rail_length=5.18)
+# O motor é sólido, mas GenericMotor não expõe essa classificação por tipo.
+VOO = dict(inclination=80, heading=75, rail_length=5.18,
+           equations_of_motion="solid_propulsion")
 
 
 def ambiente():

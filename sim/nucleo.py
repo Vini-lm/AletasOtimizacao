@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from rocketpy import Flight, Function
+from rocketpy import Flight, Function, SolidMotor
 
 RAIZ = Path(__file__).resolve().parent.parent
 GRADE_MACH = np.round(np.arange(0.0, 3.0001, 0.02), 4)
@@ -146,6 +146,9 @@ class Instancia:
                     "sm_max": float(sm.max()), "area_aleta": float(aj.aleta.Af),
                     "tempo_s": time.perf_counter() - t0}
         kw = dict(self.mod.VOO)
+        eom_padrao = "solid_propulsion" if isinstance(self.motor, SolidMotor) else "standard"
+        kw.setdefault("equations_of_motion", eom_padrao)
+        kw.setdefault("ode_solver", "RK45")
         kw["terminate_on_apogee"] = True
         n_sm = 60
         if passo_fino:  # validação: passo menor e amostragem 10x mais densa das restrições

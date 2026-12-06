@@ -1,0 +1,78 @@
+{
+  "alvo_m": 3000.0,
+  "espessura_m": 0.0044899932151500005,
+  "instancia": "lince",
+  "material": {
+    "G_Pa": 4100000000.0,
+    "nome": "G10 (fibra de vidro)",
+    "rho_kg_m3": 1850.0
+  },
+  "n_aletas": 4,
+  "posicao_bordo_ataque_raiz_m": 0.255,
+  "representacao": "trapezoidal",
+  "validacao_passo_fino": {
+    "apogeu_m": 3067.847462234581,
+    "area_uma_aleta_m2": 0.019499220784950002,
+    "criterios": {
+      "erro_apogeu_menor_igual_1pct": false,
+      "flutter_margem_50pct": true,
+      "rolamento": true,
+      "sm_no_voo_propulsado_na_faixa": true,
+      "sm_trilho_maior_igual_1_5": true
+    },
+    "erro_m": 67.84746223458114,
+    "flutter_rocketpy_sf_min": 4.405600070953369,
+    "g": [
+      0.0,
+      0.0,
+      -0.9999999999999999,
+      0.0,
+      -0.4268791816969697,
+      -0.5731208183030302,
+      -0.8299977383833335,
+      -0.0033355949499999996,
+      0.0,
+      -9.261276470588234,
+      -0.75,
+      -0.44432715975942233,
+      -0.0015310112522228486,
+      -1.9352942709652414,
+      -0.9999999999999998
+    ],
+    "massa_aletas_kg": 0.6478801307860165,
+    "rolamento_max_hz": 5.085478262414314e-16,
+    "sf_flutter_min": 4.402941406447862,
+    "sm_max_cal": 3.49464146061722,
+    "sm_min_cal": 2.1664907396391335,
+    "sm_trilho_cal": 2.1664907396391335,
+    "v_max_m_s": 307.8013466420601,
+    "viavel": true,
+    "violacao": 0.0
+  },
+  "variaveis": {
+    "C_r": 0.255,
+    "S": 0.07646753249,
+    "X_B": -0.085,
+    "beta": 0.7799430873,
+    "lambda": 1.0,
+    "tau": 0.01760781653
+  },
+  "vertices_m": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.07646753249
+    ],
+    [
+      0.255,
+      0.07646753249
+    ],
+    [
+      0.255,
+      0.0
+    ]
+  ]
+}

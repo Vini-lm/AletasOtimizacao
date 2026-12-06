@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="239.009mm" height="182.767mm" viewBox="0 0 239.009 182.767">
+  <title>prometheus - trapezoidal</title>
+  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,160.767 15.216,10.000 194.174,10.000 229.009,160.767 "/>
+  <line x1="5.000" y1="160.767" x2="234.009" y2="160.767" stroke="#e5322d" stroke-width="0.6"/>
+  <text x="10.000" y="178.767" font-family="sans-serif" font-size="4">prometheus - trapezoidal (escala 1:1, mm; linha vermelha = raiz)</text>
+</svg>

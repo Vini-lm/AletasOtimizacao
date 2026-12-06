@@ -1,0 +1,13 @@
+instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,p_valor,mediana_diferenca,conclusao
+genesis,Trapezoidal,de_cobyqa,de_bl,1,1,1,0,0,1,0.19681103,sem diferença
+genesis,Livre,de_cobyqa,de_bl,1,1,0,1,0,1,-6.3103115,sem diferença
+genesis,Livre $\times$ Trap.,de_bl,de_bl,1,1,1,0,0,1,6.7854437,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,1,1,1,0,0,1,0.27832117,sem diferença
+prometheus,Trapezoidal,de_cobyqa,de_bl,1,1,1,0,0,1,0.0073490029,sem diferença
+prometheus,Livre,de_cobyqa,de_bl,1,0,0,0,0,1,0,sem diferença
+prometheus,Livre $\times$ Trap.,de_bl,de_bl,1,1,0,1,0,1,-999965.35,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,1,1,0,1,0,1,-999965.36,sem diferença
+lince,Trapezoidal,de_cobyqa,de_bl,1,1,1,0,0,1,9.5768233,sem diferença
+lince,Livre,de_cobyqa,de_bl,1,1,0,1,0,1,-2.4563602,sem diferença
+lince,Livre $\times$ Trap.,de_bl,de_bl,1,1,1,0,0,1,48.639546,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,1,1,1,0,0,1,36.606362,sem diferença

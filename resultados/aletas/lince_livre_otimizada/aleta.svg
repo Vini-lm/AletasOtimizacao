@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="340.360mm" height="105.490mm" viewBox="0 0 340.360 105.490">
+  <title>lince - livre</title>
+  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,83.490 10.000,10.000 330.360,29.001 290.426,81.354 317.471,81.354 223.573,83.490 "/>
+  <line x1="5.000" y1="83.490" x2="335.360" y2="83.490" stroke="#e5322d" stroke-width="0.6"/>
+  <text x="10.000" y="101.490" font-family="sans-serif" font-size="4">lince - livre (escala 1:1, mm; linha vermelha = raiz)</text>
+</svg>

@@ -164,8 +164,11 @@ void analisar(const ConfigExperimento& cfg) {
   std::ofstream tex(dir_t + "/tab_resumo.tex");
   tex << "% Gerado por: aletas analisar --config experimentos/" << cfg.nome << ".json\n";
   std::string inst_ant, rep_ant;
+  bool primeiro_grupo = true;  // \midrule só entre grupos (o \bottomrule fica no .tex)
   for (const auto& inst : cfg.instancias)
     for (const auto& rep : cfg.representacoes) {
+      if (!primeiro_grupo) tex << "\\midrule\n";
+      primeiro_grupo = false;
       for (const auto& met : cfg.metodos) {
         const auto it = grupos.find({inst, rep, met});
         if (it == grupos.end()) continue;
@@ -191,7 +194,6 @@ void analisar(const ConfigExperimento& cfg) {
         inst_ant = inst;
         rep_ant = rep;
       }
-      tex << "\\midrule\n";
       rep_ant.clear();
     }
 
@@ -230,11 +232,11 @@ void analisar(const ConfigExperimento& cfg) {
          << (conc == "A melhor" ? "A" : conc == "B melhor" ? "B" : "--") << " \\\\\n";
   };
   for (const auto& inst : cfg.instancias) {
+    if (&inst != &cfg.instancias.front()) wtex << "\\midrule\n";
     for (const auto& rep : cfg.representacoes)
       for (const auto& [ma, mb] : comparacoes) comparar(inst, rep, ma, rep, mb, nome_rep(rep));
     for (const std::string m : {"de_bl", "de_cobyqa"})
       comparar(inst, "livre", m, "trapezoidal", m, "Livre $\\times$ Trap.");
-    wtex << "\\midrule\n";
   }
 
   // ------------------------------------------------ curvas medianas de convergência

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="388.982mm" height="193.415mm" viewBox="0 0 388.982 193.415">
+  <title>prometheus - livre</title>
+  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,171.415 31.644,39.852 96.433,38.669 377.030,10.000 378.982,148.764 329.919,171.415 "/>
+  <line x1="5.000" y1="171.415" x2="383.982" y2="171.415" stroke="#e5322d" stroke-width="0.6"/>
+  <text x="10.000" y="189.415" font-family="sans-serif" font-size="4">prometheus - livre (escala 1:1, mm; linha vermelha = raiz)</text>
+</svg>

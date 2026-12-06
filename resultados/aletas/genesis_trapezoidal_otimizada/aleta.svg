@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="172.467mm" height="111.570mm" viewBox="0 0 172.467 111.570">
+<svg xmlns="http://www.w3.org/2000/svg" width="214.652mm" height="113.348mm" viewBox="0 0 214.652 113.348">
   <title>genesis - trapezoidal</title>
-  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,89.570 15.886,10.000 161.767,10.000 162.467,89.570 "/>
-  <line x1="5.000" y1="89.570" x2="167.467" y2="89.570" stroke="#e5322d" stroke-width="0.6"/>
-  <text x="10.000" y="107.570" font-family="sans-serif" font-size="4">genesis - trapezoidal (escala 1:1, mm; linha vermelha = raiz)</text>
+  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,91.348 43.025,10.000 204.652,10.000 200.971,91.348 "/>
+  <line x1="5.000" y1="91.348" x2="209.652" y2="91.348" stroke="#e5322d" stroke-width="0.6"/>
+  <text x="10.000" y="109.348" font-family="sans-serif" font-size="4">genesis - trapezoidal (escala 1:1, mm; linha vermelha = raiz)</text>
 </svg>

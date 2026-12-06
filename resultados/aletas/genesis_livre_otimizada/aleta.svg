@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="259.439mm" height="138.007mm" viewBox="0 0 259.439 138.007">
+<svg xmlns="http://www.w3.org/2000/svg" width="359.001mm" height="120.509mm" viewBox="0 0 359.001 120.509">
   <title>genesis - livre</title>
-  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,116.007 20.360,34.559 249.439,10.000 248.599,40.602 150.277,108.721 189.674,116.007 "/>
-  <line x1="5.000" y1="116.007" x2="254.439" y2="116.007" stroke="#e5322d" stroke-width="0.6"/>
-  <text x="10.000" y="134.007" font-family="sans-serif" font-size="4">genesis - livre (escala 1:1, mm; linha vermelha = raiz)</text>
+  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,98.509 68.045,28.424 23.230,10.000 191.697,34.536 349.001,58.666 291.053,98.509 "/>
+  <line x1="5.000" y1="98.509" x2="354.001" y2="98.509" stroke="#e5322d" stroke-width="0.6"/>
+  <text x="10.000" y="116.509" font-family="sans-serif" font-size="4">genesis - livre (escala 1:1, mm; linha vermelha = raiz)</text>
 </svg>

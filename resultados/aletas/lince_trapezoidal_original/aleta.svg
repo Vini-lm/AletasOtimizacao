@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="190.000mm" height="114.500mm" viewBox="0 0 190.000 114.500">
+  <title>lince - trapezoidal</title>
+  <polygon fill="#dfe7f2" stroke="#1e2027" stroke-width="0.4" points="10.000,92.500 137.500,10.000 180.000,10.000 180.000,92.500 "/>
+  <line x1="5.000" y1="92.500" x2="185.000" y2="92.500" stroke="#e5322d" stroke-width="0.6"/>
+  <text x="10.000" y="110.500" font-family="sans-serif" font-size="4">lince - trapezoidal (escala 1:1, mm; linha vermelha = raiz)</text>
+</svg>

@@ -44,6 +44,7 @@ ConfigExperimento ConfigExperimento::ler(const std::string& arquivo) {
   c.F = j.value("F", c.F);
   c.CR = j.value("CR", c.CR);
   c.fator_populacao = j.value("fator_populacao", c.fator_populacao);
+  c.incluir_aleta_original = j.value("incluir_aleta_original", c.incluir_aleta_original);
   return c;
 }
 
@@ -98,7 +99,8 @@ std::string executar(const Problema& pr, Simulador& sim, const Tarefa& t,
   } else if (t.metodo == "aleatoria") {
     busca_aleatoria(av, rng, b);
   } else {
-    Populacao pop = inicializar(av, &x0, n, rng);
+    const Vetor* x_original = cfg.incluir_aleta_original ? &x0 : nullptr;
+    Populacao pop = inicializar(av, x_original, n, rng);
     evolucao_diferencial(av, pop, {cfg.F, cfg.CR}, rng, t.metodo == "de" ? b : b_de);
     std::string motivo;
     if (t.metodo == "de_bl") {
@@ -146,7 +148,8 @@ void rodar_experimento(const ConfigExperimento& cfg) {
   // valores diferentes misturaria execuções incompatíveis no mesmo resumo.csv.
   const json params = {{"orcamento", cfg.orcamento},   {"fracao_busca_local", cfg.fracao_busca_local},
                        {"indice_alvo", cfg.indice_alvo}, {"F", cfg.F},
-                       {"CR", cfg.CR},                 {"fator_populacao", cfg.fator_populacao}};
+                       {"CR", cfg.CR},                 {"fator_populacao", cfg.fator_populacao},
+                       {"incluir_aleta_original", cfg.incluir_aleta_original}};
   const std::string arq_params = dir + "/parametros.json";
   if (fs::exists(arq_params)) {
     std::ifstream f(arq_params);

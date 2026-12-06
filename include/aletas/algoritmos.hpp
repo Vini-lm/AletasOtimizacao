@@ -18,7 +18,8 @@ struct Populacao {
 // N pontos por hipercubo latino em [lo, hi]: cada variável dividida em N faixas, um ponto por faixa.
 std::vector<Vetor> hipercubo_latino(int n, const Vetor& lo, const Vetor& hi, Rng& rng);
 
-// Etapa 1: aleta original (se dada) + hipercubo latino com N-1 pontos, reparados e avaliados.
+// Etapa 1: N pontos LHS; se x_original for dado, ele substitui o primeiro ponto para
+// comparar as populações com e sem a aleta original usando os mesmos pontos aleatórios.
 Populacao inicializar(Avaliador& av, const Vetor* x_original, int n, Rng& rng);
 
 struct ParamDE {

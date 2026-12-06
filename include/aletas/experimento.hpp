@@ -18,6 +18,7 @@ struct ConfigExperimento {
   int indice_alvo = 0;
   double F = 0.5, CR = 0.9;
   int fator_populacao = 5;  // N = fator · D
+  bool incluir_aleta_original = true;
   static ConfigExperimento ler(const std::string& arquivo);
   std::string dir_saida() const;  // resultados/experimentos/<nome>
 };

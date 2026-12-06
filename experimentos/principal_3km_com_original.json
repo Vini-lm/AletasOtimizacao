@@ -1,0 +1,16 @@
+{
+  "nome": "novo_principal_3km_com_original",
+  "instancias": ["genesis", "prometheus", "lince"],
+  "representacoes": ["trapezoidal", "livre"],
+  "metodos": ["de", "de_bl", "de_cobyqa"],
+  "sementes": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "orcamento": 800,
+  "fracao_busca_local": 0.2,
+  "processos": 10,
+  "execucoes_paralelas": 6,
+  "indice_alvo": 0,
+  "F": 0.5,
+  "CR": 0.9,
+  "fator_populacao": 5,
+  "incluir_aleta_original": true
+}

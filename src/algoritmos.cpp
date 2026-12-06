@@ -30,10 +30,10 @@ std::vector<Vetor> hipercubo_latino(int n, const Vetor& lo, const Vetor& hi, Rng
 
 Populacao inicializar(Avaliador& av, const Vetor* x_original, int n, Rng& rng) {
   Populacao pop;
+  auto lhs = hipercubo_latino(n, av.inferior(), av.superior(), rng);
   if (x_original) pop.x.push_back(*x_original);
-  const int resto = n - static_cast<int>(pop.x.size());
-  for (auto& x : hipercubo_latino(resto, av.inferior(), av.superior(), rng))
-    pop.x.push_back(av.reparar(x));
+  const size_t inicio = x_original ? 1 : 0;
+  for (size_t i = inicio; i < lhs.size(); ++i) pop.x.push_back(av.reparar(lhs[i]));
   pop.a = av.avaliar(pop.x);
   return pop;
 }

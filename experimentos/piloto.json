@@ -1,0 +1,11 @@
+{
+  "nome": "piloto",
+  "instancias": ["genesis", "prometheus", "lince"],
+  "representacoes": ["trapezoidal", "livre"],
+  "metodos": ["aleatoria", "de_bl", "de_cobyqa"],
+  "sementes": [101],
+  "orcamento": 150,
+  "fracao_busca_local": 0.2,
+  "processos": 10,
+  "execucoes_paralelas": 6
+}

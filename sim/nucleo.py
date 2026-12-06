@@ -44,24 +44,31 @@ class Ajuste:
     reproduz o exemplo. Com candidato, devolve os valores já ajustados pelo C++.
     """
 
-    def __init__(self, candidato: dict | None = None):
+    def __init__(self, candidato: dict | None = None, capturar_base: bool = True):
         self.c = candidato or {}
+        self.capturar_base = capturar_base
         self.base: dict = {}
         self.aleta = None
 
     def massa(self, m):
-        self.base["massa"] = m
+        if self.capturar_base:
+            self.base["massa"] = m
         return self.c.get("massa", m)
 
     def cg(self, x):
-        self.base["cg_sem_motor"] = x
+        if self.capturar_base:
+            self.base["cg_sem_motor"] = x
         return self.c.get("cg_sem_motor", x)
 
     def inercia(self, inercia):
-        self.base["inercia"] = list(inercia)
+        if self.capturar_base:
+            self.base["inercia"] = list(inercia)
         return tuple(self.c.get("inercia", inercia))
 
     def arrasto(self, fonte, tipo: str):
+        dcd = self.c.get("delta_cd")
+        if not dcd and not self.capturar_base:
+            return fonte
         if isinstance(fonte, Function):
             base = fonte
         elif isinstance(fonte, str) and fonte.lower().endswith(".csv"):
@@ -69,8 +76,8 @@ class Ajuste:
             base = Function(fonte, interpolation="linear", extrapolation="constant")
         else:
             base = Function(fonte)
-        self.base[f"arrasto_{tipo}"] = [float(base(m)) for m in GRADE_MACH]
-        dcd = self.c.get("delta_cd")
+        if self.capturar_base:
+            self.base[f"arrasto_{tipo}"] = [float(base(m)) for m in GRADE_MACH]
         if not dcd:
             return fonte
         grade = np.asarray(dcd["mach"], dtype=float)
@@ -89,8 +96,9 @@ class Ajuste:
                         interpolation="linear", extrapolation="constant")
 
     def aletas(self, rocket, **orig):
-        self.base["aletas"] = {k: v for k, v in orig.items() if k != "airfoil"}
-        self.base["aletas"]["aerofolio"] = orig.get("airfoil") is not None
+        if self.capturar_base:
+            self.base["aletas"] = {k: v for k, v in orig.items() if k != "airfoil"}
+            self.base["aletas"]["aerofolio"] = orig.get("airfoil") is not None
         cand = self.c.get("aletas")
         # Raio de referência próprio da aleta original (ex.: NDRT) vale também para a candidata.
         extra = {"radius": orig["radius"]} if orig.get("radius") is not None else {}
@@ -132,7 +140,9 @@ class Instancia:
     def simular(self, candidato: dict | None = None, passo_fino: bool = False,
                 flutter: dict | None = None, n_amostras: int = 200) -> dict:
         t0 = time.perf_counter()
-        aj = Ajuste(candidato)
+        # Só descrever() precisa dos valores originais; cada candidato já traz
+        # esses dados do C++. Evita registrar e amostrar as curvas a cada voo.
+        aj = Ajuste(candidato, capturar_base=False)
         rocket = self.mod.foguete(self.motor, aj)
         # Triagem: foguete estaticamente instável na partida (SM(0) < 0) é inviável e o
         # integrador pode levar minutos tumbando; devolve só a margem estática. É seguro porque,
@@ -164,7 +174,13 @@ class Instancia:
         sm = np.array([rocket.static_margin(t) for t in ts_sm])
         ts = np.linspace(0.0, t_ap, n_amostras)
         z = np.array([fl.z(t) for t in ts])
-        w3 = np.array([fl.w3(t) for t in ts])
+        # No modelo do RocketPy, aletas simétricas sem cant não geram rolamento.
+        # Nesse caso, não é necessário amostrar a taxa de rolamento no voo todo.
+        cant = float(getattr(aj.aleta, "cant_angle", 0.0))
+        p_max_hz = 0.0
+        if abs(cant) > 1e-12:
+            w3 = np.array([fl.w3(t) for t in ts])
+            p_max_hz = float(np.abs(w3).max() / (2 * math.pi))
         r = {
             "apogeu": float(fl.apogee - self.env.elevation),
             "t_apogeu": t_ap,
@@ -176,14 +192,12 @@ class Instancia:
             "sm_max": float(sm.max()),
             "v_max": float(fl.max_speed),
             "mach_max": float(fl.max_mach_number),
-            "p_max_hz": float(np.abs(w3).max() / (2 * math.pi)),
+            "p_max_hz": p_max_hz,
             "area_aleta": float(aj.aleta.Af),
             "serie": {
                 "t": ts.tolist(),
-                "v": [float(fl.speed(t)) for t in ts],
                 "mach": [float(fl.mach_number(t)) for t in ts],
                 "pressao": [float(self.env.pressure(h)) for h in z],
-                "a_som": [float(self.env.speed_of_sound(h)) for h in z],
             },
         }
         if flutter and type(aj.aleta).__name__ == "TrapezoidalFins":

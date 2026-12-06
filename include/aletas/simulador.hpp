@@ -40,7 +40,7 @@ class ProcessoWorker {
 // Conjunto de K processos atendendo uma fila compartilhada (seguro entre threads).
 class Simulador {
  public:
-  Simulador(const std::string& instancia, int n_processos, double timeout_s = 120.0);
+  Simulador(const std::string& instancia, int n_processos, double timeout_s = 20.0);
   ~Simulador();
   Simulador(const Simulador&) = delete;
   Simulador& operator=(const Simulador&) = delete;

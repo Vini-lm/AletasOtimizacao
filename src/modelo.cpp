@@ -372,6 +372,22 @@ Avaliacao Problema::avaliar_resposta(const Vetor& x, const json& resp) const {
     a.violacao = 1e6;
     return a;
   }
+  const double fs = 1.0 + cfg_.margem_flutter;
+  if (resp.value("pre_triagem", false)) {
+    // Instável na partida: não houve voo. Só as restrições de margem estática são conhecidas.
+    a.sm_min = resp.at("sm_min").get<double>();
+    a.sm_max = resp.at("sm_max").get<double>();
+    a.sm_trilho = resp.at("sm_trilho").get<double>();
+    a.apogeu = std::numeric_limits<double>::quiet_NaN();
+    a.g.push_back((cfg_.sm_min - a.sm_min) / cfg_.sm_min);
+    a.g.push_back((a.sm_max - cfg_.sm_max) / cfg_.sm_max);
+    a.g.push_back(0.0);
+    a.g.push_back(0.0);
+    a.violacao = 0;
+    for (double g : a.g) a.violacao += std::max(0.0, g);
+    a.erro = "instável na partida (sem voo)";
+    return a;
+  }
   a.apogeu = resp.at("apogeu").get<double>();
   a.sm_min = resp.at("sm_min").get<double>();
   a.sm_max = resp.at("sm_max").get<double>();
@@ -380,7 +396,6 @@ Avaliacao Problema::avaliar_resposta(const Vetor& x, const json& resp) const {
   a.p_hz = resp.at("p_max_hz").get<double>();
   a.sf_flutter = flutter_sf_min(p, t, in_.G, resp);
   a.f = std::fabs(a.apogeu - alvo_);
-  const double fs = 1.0 + cfg_.margem_flutter;
   a.g.push_back((cfg_.sm_min - a.sm_min) / cfg_.sm_min);
   a.g.push_back((a.sm_max - cfg_.sm_max) / cfg_.sm_max);
   a.g.push_back((fs - a.sf_flutter) / fs);

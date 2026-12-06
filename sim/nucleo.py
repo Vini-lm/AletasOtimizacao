@@ -128,6 +128,15 @@ class Instancia:
         t0 = time.perf_counter()
         aj = Ajuste(candidato)
         rocket = self.mod.foguete(self.motor, aj)
+        # Triagem: foguete estaticamente instável na partida (SM(0) < 0) é inviável com
+        # certeza e o integrador pode levar minutos tumbando; devolve só a margem estática.
+        sm0 = float(rocket.static_margin(0))
+        if sm0 < 0:
+            ts_q = np.linspace(0.0, float(self.motor.burn_out_time), 60)
+            sm = np.array([rocket.static_margin(t) for t in ts_q])
+            return {"pre_triagem": True, "sm_trilho": sm0, "sm_min": float(sm.min()),
+                    "sm_max": float(sm.max()), "area_aleta": float(aj.aleta.Af),
+                    "tempo_s": time.perf_counter() - t0}
         kw = dict(self.mod.VOO)
         kw["terminate_on_apogee"] = True
         if passo_fino:

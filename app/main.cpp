@@ -6,6 +6,7 @@
 #include <sstream>
 #include <string>
 
+#include "aletas/analise.hpp"
 #include "aletas/experimento.hpp"
 #include "aletas/exportar.hpp"
 #include "aletas/simulador.hpp"
@@ -71,8 +72,7 @@ int main(int argc, char** argv) {
       std::cout << "processos=" << k << " simulacoes=" << n << " tempo_s=" << dt
                 << " sim_por_s=" << n / dt << "\n";
     } else if (cmd == "analisar") {
-      std::cerr << "analisar: disponível na etapa 14\n";
-      return 2;
+      analisar(ConfigExperimento::ler(get("--config")));
     } else {
       uso();
       return 1;

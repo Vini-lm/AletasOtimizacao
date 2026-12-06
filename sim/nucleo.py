@@ -62,13 +62,25 @@ class Ajuste:
         return tuple(self.c.get("inercia", inercia))
 
     def arrasto(self, fonte, tipo: str):
-        base = fonte if isinstance(fonte, Function) else Function(fonte)
+        if isinstance(fonte, Function):
+            base = fonte
+        elif isinstance(fonte, str) and fonte.lower().endswith(".csv"):
+            # Igual ao Rocket do RocketPy para CSV (Mach, Cd): linear, extrapolação constante.
+            base = Function(fonte, interpolation="linear", extrapolation="constant")
+        else:
+            base = Function(fonte)
         self.base[f"arrasto_{tipo}"] = [float(base(m)) for m in GRADE_MACH]
         dcd = self.c.get("delta_cd")
         if not dcd:
             return fonte
-        mach = np.asarray(dcd["mach"], dtype=float)
-        cd = np.array([base(m) for m in mach]) + np.asarray(dcd["cd"], dtype=float)
+        grade = np.asarray(dcd["mach"], dtype=float)
+        # União da grade do C++ com os pontos da curva original, para não perder detalhes
+        # da curva (ex.: pico transônico) ao reamostrar.
+        x_orig = getattr(base, "x_array", None)
+        mach = np.unique(np.concatenate([grade, np.asarray(x_orig, dtype=float)])
+                         if x_orig is not None else grade)
+        cd = np.array([base(m) for m in mach]) + np.interp(mach, grade,
+                                                           np.asarray(dcd["cd"], dtype=float))
         return Function(np.column_stack([mach, cd]), "Mach", "Cd",
                         interpolation="linear", extrapolation="constant")
 
@@ -151,7 +163,8 @@ class Instancia:
                 "a_som": [float(self.env.speed_of_sound(h)) for h in z],
             },
         }
-        if flutter:  # conferência com a função do próprio RocketPy (só trapezoidais)
+        if flutter and type(aj.aleta).__name__ == "TrapezoidalFins":
+            # conferência com a função do próprio RocketPy (ela só aceita trapezoidais)
             from rocketpy.utilities import fin_flutter_analysis
             _, sf = fin_flutter_analysis(flutter["espessura"], flutter["G"], fl,
                                          see_prints=False, see_graphs=False)

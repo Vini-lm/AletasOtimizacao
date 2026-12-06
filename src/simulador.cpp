@@ -165,12 +165,18 @@ void Simulador::laco(int i) {
   auto& proc = *procs_[static_cast<size_t>(i)];
   while (true) {
     Tarefa t;
+    std::chrono::steady_clock::time_point inicio;
     {
       std::unique_lock<std::mutex> g(mtx_);
       cv_.wait(g, [&] { return parar_ || !fila_.empty(); });
       if (parar_ && fila_.empty()) return;
       t = std::move(fila_.front());
       fila_.pop_front();
+      inicio = std::chrono::steady_clock::now();
+      if (inicio_primeiro_ns_.load(std::memory_order_relaxed) == 0)
+        inicio_primeiro_ns_.store(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(inicio.time_since_epoch()).count(),
+            std::memory_order_relaxed);
     }
     json r;
     try {
@@ -178,6 +184,15 @@ void Simulador::laco(int i) {
     } catch (const std::exception& e) {
       r = json{{"ok", false}, {"erro", e.what()}};
     }
+    const auto fim = std::chrono::steady_clock::now();
+    tempo_ocupado_ns_.fetch_add(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(fim - inicio).count(),
+        std::memory_order_relaxed);
+    const auto fim_ns =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(fim.time_since_epoch()).count();
+    auto ultimo_ns = fim_ultimo_ns_.load(std::memory_order_relaxed);
+    while (ultimo_ns < fim_ns &&
+           !fim_ultimo_ns_.compare_exchange_weak(ultimo_ns, fim_ns, std::memory_order_relaxed)) {}
     t.resposta.set_value(std::move(r));
   }
 }
@@ -203,5 +218,19 @@ std::vector<json> Simulador::simular_lote(const std::vector<json>& pedidos) {
 json Simulador::simular(const json& pedido) { return simular_lote({pedido}).front(); }
 
 json Simulador::descrever() { return simular(json{{"cmd", "descrever"}}); }
+
+void Simulador::reiniciar_medicao() {
+  tempo_ocupado_ns_.store(0, std::memory_order_relaxed);
+  inicio_primeiro_ns_.store(0, std::memory_order_relaxed);
+  fim_ultimo_ns_.store(0, std::memory_order_relaxed);
+}
+
+double Simulador::ocupacao_workers() const {
+  const auto intervalo = fim_ultimo_ns_.load(std::memory_order_relaxed) -
+                         inicio_primeiro_ns_.load(std::memory_order_relaxed);
+  if (intervalo <= 0) return 0.0;
+  return static_cast<double>(tempo_ocupado_ns_.load(std::memory_order_relaxed)) /
+         (static_cast<double>(intervalo) * n_processos());
+}
 
 }  // namespace aletas

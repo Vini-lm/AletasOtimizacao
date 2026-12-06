@@ -50,7 +50,7 @@ def main():
                 resp = inst.descrever()
             elif cmd == "simular":
                 resp = inst.simular(req.get("candidato"), req.get("passo_fino", False),
-                                    req.get("flutter"))
+                                    req.get("flutter"), semente_ruido=req.get("semente_ruido"))
             else:
                 raise ValueError(f"comando desconhecido: {cmd}")
             resp["ok"] = True

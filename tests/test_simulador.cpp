@@ -46,6 +46,8 @@ TESTE(original_reproduz_validacao) {
 TESTE(lote_paralelo_e_vazao) {
   const int k = 8, n = 24;
   aletas::Simulador sim("genesis", k);
+  sim.reiniciar_medicao();
+  CHECA(sim.ocupacao_workers() == 0.0);
   std::vector<json> pedidos(n, json{{"cmd", "simular"}, {"candidato", nullptr}});
   const auto t0 = std::chrono::steady_clock::now();
   const auto rs = sim.simular_lote(pedidos);
@@ -53,6 +55,8 @@ TESTE(lote_paralelo_e_vazao) {
   int ok = 0;
   for (const auto& r : rs) ok += r.value("ok", false) ? 1 : 0;
   CHECA(ok == n);
+  CHECA(sim.ocupacao_workers() > 0.0);
+  CHECA(sim.ocupacao_workers() <= 1.0);
   std::printf("  lote de %d simulações com %d processos: %.2f s (%.2f sim/s)\n", n, k, dt, n / dt);
 }
 

@@ -1,6 +1,7 @@
 // Ponte C++ -> RocketPy: um conjunto de processos Python persistentes (sim/worker.py),
 // cada um com a instância já carregada. Pedidos e respostas são linhas JSON em pipes.
 #pragma once
+#include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <functional>
@@ -49,6 +50,9 @@ class Simulador {
   json simular(const json& pedido);                              // bloqueante
   std::vector<json> simular_lote(const std::vector<json>& pedidos);  // em paralelo
   int n_processos() const { return static_cast<int>(threads_.size()); }
+  // Consultar e reiniciar entre lotes, com todas as respostas recolhidas.
+  void reiniciar_medicao();
+  double ocupacao_workers() const;
 
  private:
   struct Tarefa {
@@ -64,6 +68,9 @@ class Simulador {
   std::deque<Tarefa> fila_;
   std::mutex mtx_;
   std::condition_variable cv_;
+  std::atomic<long long> tempo_ocupado_ns_{0};
+  std::atomic<long long> inicio_primeiro_ns_{0};
+  std::atomic<long long> fim_ultimo_ns_{0};
   bool parar_ = false;
 };
 

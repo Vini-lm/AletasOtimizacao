@@ -138,12 +138,16 @@ class Instancia:
         }
 
     def simular(self, candidato: dict | None = None, passo_fino: bool = False,
-                flutter: dict | None = None, n_amostras: int = 200) -> dict:
+                flutter: dict | None = None, n_amostras: int = 200,
+                semente_ruido: int | None = None) -> dict:
         t0 = time.perf_counter()
         # Só descrever() precisa dos valores originais; cada candidato já traz
         # esses dados do C++. Evita registrar e amostrar as curvas a cada voo.
         aj = Ajuste(candidato, capturar_base=False)
         rocket = self.mod.foguete(self.motor, aj)
+        if semente_ruido is not None:
+            for indice, paraquedas in enumerate(rocket.parachutes):
+                paraquedas._set_noise_seed(semente_ruido + indice)
         # Triagem: foguete estaticamente instável na partida (SM(0) < 0) é inviável e o
         # integrador pode levar minutos tumbando; devolve só a margem estática. É seguro porque,
         # nas 12 instâncias aprovadas, a SM sobe no máximo 0,23 cal entre a ignição e a saída do
@@ -200,6 +204,9 @@ class Instancia:
                 "pressao": [float(self.env.pressure(h)) for h in z],
             },
         }
+        if semente_ruido is not None:
+            r["eventos_paraquedas"] = [(float(t), paraquedas.name)
+                                        for t, paraquedas in fl.parachute_events]
         if flutter and type(aj.aleta).__name__ == "TrapezoidalFins":
             # conferência com a função do próprio RocketPy (ela só aceita trapezoidais)
             from rocketpy.utilities import fin_flutter_analysis

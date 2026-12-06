@@ -1,12 +1,14 @@
 // Programa principal: otimização de aletas com DE + busca local, simulando no RocketPy.
 #include <chrono>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <sstream>
 #include <string>
 
 #include "aletas/analise.hpp"
+#include "aletas/avaliador.hpp"
 #include "aletas/experimento.hpp"
 #include "aletas/exportar.hpp"
 #include "aletas/simulador.hpp"
@@ -22,6 +24,8 @@ static void uso() {
             << "  aletas validar  --instancia genesis --representacao livre --x \"v1;v2;...\" [--saida dir]\n"
             << "  aletas original --instancia genesis --representacao trapezoidal [--saida dir]\n"
             << "  aletas bench    --instancia genesis [--processos 8] [--n 48]\n"
+            << "  aletas bench    --instancia genesis --representacao livre --corpus vetores.json\n"
+            << "  aletas bench    --instancia genesis --representacao livre --amostras 256\n"
             << "  aletas analisar --config experimentos/<arq>.json\n"
             << "Métodos disponíveis:";
   for (const auto& m : metodos_disponiveis()) std::cout << " " << m;
@@ -70,7 +74,86 @@ int main(int argc, char** argv) {
       if (op.count("--saida")) exportar_aleta(pr, x, v, get("--saida"));
     } else if (cmd == "bench") {
       const int k = std::stoi(get("--processos", "8")), n = std::stoi(get("--n", "48"));
-      Simulador sim(get("--instancia", "genesis"), k);
+      if (k <= 0 || n <= 0) throw std::runtime_error("processos e n devem ser positivos");
+      if (op.count("--corpus") && op.count("--amostras"))
+        throw std::runtime_error("use somente --corpus ou --amostras");
+      const std::string inst = get("--instancia", "genesis");
+      const auto inicio = std::chrono::steady_clock::now();
+      Simulador sim(inst, k);
+      const double inicializacao_s =
+          std::chrono::duration<double>(std::chrono::steady_clock::now() - inicio).count();
+      if (op.count("--corpus") || op.count("--amostras")) {
+        const Instancia in = Instancia::de_json(inst, sim.descrever());
+        const Problema pr(in, representacao_de(get("--representacao", "trapezoidal")),
+                          in.alvos.at(std::stoul(get("--alvo", "0"))).second);
+        std::vector<Vetor> xs;
+        if (op.count("--corpus")) {
+          std::ifstream arquivo(get("--corpus"));
+          if (!arquivo) throw std::runtime_error("não foi possível abrir o corpus");
+          xs = json::parse(arquivo).get<std::vector<Vetor>>();
+        } else {
+          const int amostras = std::stoi(get("--amostras"));
+          if (amostras < 1) throw std::runtime_error("amostras deve ser positivo");
+          xs.push_back(pr.x_original());
+          Rng rng(20261206);
+          for (int i = 0; i < amostras; ++i) {
+            Vetor x(pr.dimensao());
+            for (size_t j = 0; j < x.size(); ++j)
+              x[j] = uniforme(rng, pr.inferior()[j], pr.superior()[j]);
+            x = pr.reparar(x);
+            if (!pr.pedido(x).is_null()) xs.push_back(std::move(x));
+          }
+        }
+        if (xs.empty()) throw std::runtime_error("corpus vazio");
+        const bool passo_fino = get("--passo-fino", "0") == "1";
+        const bool reparar = get("--reparar", "0") == "1";
+        std::vector<json> pedidos;
+        pedidos.reserve(xs.size());
+        for (auto& x : xs) {
+          if (static_cast<int>(x.size()) != pr.dimensao())
+            throw std::runtime_error("dimensão inválida no corpus");
+          auto pedido = pr.pedido(x, passo_fino);
+          if (reparar && (pedido.is_null() || pr.fora_dos_limites(x) >= 0)) {
+            x = pr.reparar(x);
+            pedido = pr.pedido(x, passo_fino);
+          }
+          if (pr.fora_dos_limites(x) >= 0)
+            throw std::runtime_error("vetor do corpus fora dos limites");
+          if (pedido.is_null()) throw std::runtime_error("geometria inválida no corpus");
+          pedido["semente_ruido"] = 20261206;
+          pedidos.push_back(std::move(pedido));
+        }
+        const int aquecimentos = std::stoi(get("--aquecimentos", "1"));
+        if (aquecimentos < 0) throw std::runtime_error("aquecimentos deve ser não negativo");
+        const std::vector<json> aquecer(static_cast<size_t>(k), pedidos.front());
+        for (int i = 0; i < aquecimentos; ++i)
+          for (const auto& r : sim.simular_lote(aquecer))
+            if (!r.value("ok", false)) throw std::runtime_error("falha no aquecimento");
+        sim.reiniciar_medicao();
+        const auto t0 = std::chrono::steady_clock::now();
+        const auto respostas = sim.simular_lote(pedidos);
+        const double dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        json casos = json::array();
+        size_t falhas = 0;
+        for (size_t i = 0; i < xs.size(); ++i) {
+          const auto& r = respostas[i];
+          const auto a = pr.avaliar_resposta(xs[i], r);
+          falhas += !r.value("ok", false);
+          casos.push_back({{"x", xs[i]}, {"ok", r.value("ok", false)}, {"erro", a.erro},
+                           {"pre_triagem", r.value("pre_triagem", false)},
+                           {"tempo_s", r.value("tempo_s", 0.0)}, {"viavel", a.viavel()},
+                           {"g", a.g}, {"violacao", a.violacao}, {"f", a.f},
+                           {"sm_trilho_ok", a.sm_trilho >= pr.config().sm_min},
+                           {"apogeu", a.apogeu}, {"t_apogeu", r.value("t_apogeu", 0.0)},
+                           {"t_trilho", r.value("t_trilho", 0.0)},
+                           {"eventos_paraquedas", r.value("eventos_paraquedas", json::array())}});
+        }
+        std::cout << json{{"inicializacao_s", inicializacao_s}, {"tempo_s", dt},
+                          {"ocupacao", sim.ocupacao_workers()},
+                          {"pedidos_por_s", xs.size() / dt}, {"falhas", falhas},
+                          {"casos", std::move(casos)}}.dump() << '\n';
+        return falhas == 0 ? 0 : 1;
+      }
       std::vector<json> ped(static_cast<size_t>(n), json{{"cmd", "simular"}, {"candidato", nullptr}});
       const auto t0 = std::chrono::steady_clock::now();
       const auto r = sim.simular_lote(ped);

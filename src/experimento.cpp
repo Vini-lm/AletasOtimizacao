@@ -3,10 +3,12 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <mutex>
 #include <set>
@@ -40,6 +42,7 @@ ConfigExperimento ConfigExperimento::ler(const std::string& arquivo) {
   c.fracao_busca_local = j.value("fracao_busca_local", c.fracao_busca_local);
   c.processos = j.value("processos", c.processos);
   c.execucoes_paralelas = j.value("execucoes_paralelas", c.execucoes_paralelas);
+  c.intercalar_metodos = j.value("intercalar_metodos", c.intercalar_metodos);
   c.indice_alvo = j.value("indice_alvo", c.indice_alvo);
   c.F = j.value("F", c.F);
   c.CR = j.value("CR", c.CR);
@@ -140,6 +143,7 @@ std::string executar(const Problema& pr, Simulador& sim, const Tarefa& t,
     << "," << a.apogeu << "," << a.sm_trilho << "," << a.sm_min << "," << a.sm_max << ","
     << a.sf_flutter << "," << a.massa_aletas << "," << a.area << ","
     << av.simulacoes_ate(0.01 * pr.alvo()) << "," << dt << ",";
+  s << std::setprecision(std::numeric_limits<double>::max_digits10);
   for (size_t i = 0; i < x.size(); ++i) s << (i ? ";" : "") << x[i];
   return s.str();
 }
@@ -192,6 +196,22 @@ void rodar_experimento(const ConfigExperimento& cfg) {
           if (!feitas.count(chave(inst, rep, met, s))) tarefas.push_back({rep, met, s});
       }
     if (tarefas.empty()) continue;
+    if (cfg.intercalar_metodos) {
+      std::map<std::string, std::deque<Tarefa>> por_metodo;
+      for (auto& t : tarefas) {
+        auto& fila = por_metodo[t.metodo];
+        fila.push_back(std::move(t));
+      }
+      size_t i = 0;
+      while (i < tarefas.size()) {
+        for (const auto& metodo : cfg.metodos) {
+          auto& fila = por_metodo[metodo];
+          if (fila.empty()) continue;
+          tarefas[i++] = std::move(fila.front());
+          fila.pop_front();
+        }
+      }
+    }
     std::cout << "[" << inst << "] " << tarefas.size() << " execuções pendentes" << std::endl;
     Simulador sim(inst, cfg.processos);
     const Instancia in = Instancia::de_json(inst, sim.descrever());
@@ -202,6 +222,8 @@ void rodar_experimento(const ConfigExperimento& cfg) {
     std::atomic<size_t> prox{0};
     std::atomic<int> concluidas{0};
     std::vector<std::thread> ths;
+    sim.reiniciar_medicao();
+    const auto inicio = std::chrono::steady_clock::now();
     for (int k = 0; k < std::max(1, cfg.execucoes_paralelas); ++k)
       ths.emplace_back([&] {
         for (size_t i = prox++; i < tarefas.size(); i = prox++) {
@@ -223,6 +245,10 @@ void rodar_experimento(const ConfigExperimento& cfg) {
         }
       });
     for (auto& t : ths) t.join();
+    const double duracao = std::chrono::duration<double>(std::chrono::steady_clock::now() - inicio).count();
+    std::cout << "[" << inst << "] tempo_s=" << duracao << " ocupacao_workers="
+              << sim.ocupacao_workers()
+              << std::endl;
   }
 }
 

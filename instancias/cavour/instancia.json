@@ -1,0 +1,25 @@
+{
+  "nome": "Cavour",
+  "equipe": "PoliTo Rocket Team",
+  "ano": 2023,
+  "competicao": "EuRoC'23",
+  "motor": "Cesaroni L995 (sólido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/cavour_flight_sim.html",
+  "apogeu_publicado_m": 2818.9,
+  "apogeu_medido_m": 2789.0,
+  "alvos": [
+    {
+      "nome": "EuRoC 3 km",
+      "h_m": 3000.0
+    }
+  ],
+  "z_coifa_base_m": 2.2024,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": 0.0
+}

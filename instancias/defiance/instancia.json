@@ -1,0 +1,25 @@
+{
+  "nome": "Defiance Mk. IV",
+  "equipe": "University of Toronto Aerospace Team",
+  "ano": 2024,
+  "competicao": "Launch Canada 2024",
+  "motor": "próprio (híbrido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/defiance_flight_sim.html",
+  "apogeu_publicado_m": 9238.01,
+  "apogeu_medido_m": 9308.32,
+  "alvos": [
+    {
+      "nome": "apogeu medido",
+      "h_m": 9308.32
+    }
+  ],
+  "z_coifa_base_m": 4.384,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": -0.225
+}

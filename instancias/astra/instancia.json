@@ -1,0 +1,25 @@
+{
+  "nome": "Astra",
+  "equipe": "Faraday Rocketry UPV",
+  "ano": 2022,
+  "competicao": "EuRoC'22",
+  "motor": "Cesaroni L1350 (sólido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/astra_flight_sim.html",
+  "apogeu_publicado_m": 3043.07,
+  "apogeu_medido_m": 3250.0,
+  "alvos": [
+    {
+      "nome": "EuRoC 3 km",
+      "h_m": 3000.0
+    }
+  ],
+  "z_coifa_base_m": 2.2514,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": 0.7134
+}

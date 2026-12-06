@@ -1,0 +1,25 @@
+{
+  "nome": "Bella Lui",
+  "equipe": "EPFL Rocket Team",
+  "ano": 2020,
+  "competicao": "— (Kaltbrunn)",
+  "motor": "AeroTech K828FJ (sólido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/bella_lui_flight_sim.html",
+  "apogeu_publicado_m": 460.5,
+  "apogeu_medido_m": 458.97,
+  "alvos": [
+    {
+      "nome": "apogeu medido",
+      "h_m": 458.97
+    }
+  ],
+  "z_coifa_base_m": 1.3,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": -1.1356
+}

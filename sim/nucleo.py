@@ -81,6 +81,10 @@ class Ajuste:
                          if x_orig is not None else grade)
         cd = np.array([base(m) for m in mach]) + np.interp(mach, grade,
                                                            np.asarray(dcd["cd"], dtype=float))
+        # Curvas com Mach repetido (ex.: Erebus, Cavour) dão NaN exatamente nesses pontos
+        # também no RocketPy; o voo original nunca cai neles, então são descartados.
+        ok = np.isfinite(cd)
+        mach, cd = mach[ok], cd[ok]
         return Function(np.column_stack([mach, cd]), "Mach", "Cd",
                         interpolation="linear", extrapolation="constant")
 
@@ -88,17 +92,19 @@ class Ajuste:
         self.base["aletas"] = {k: v for k, v in orig.items() if k != "airfoil"}
         self.base["aletas"]["aerofolio"] = orig.get("airfoil") is not None
         cand = self.c.get("aletas")
+        # Raio de referência próprio da aleta original (ex.: NDRT) vale também para a candidata.
+        extra = {"radius": orig["radius"]} if orig.get("radius") is not None else {}
         if cand is None:
             self.aleta = rocket.add_trapezoidal_fins(**orig)
         elif cand["tipo"] == "trapezoidal":
             self.aleta = rocket.add_trapezoidal_fins(
                 n=orig["n"], span=cand["span"], root_chord=cand["root_chord"],
                 tip_chord=cand["tip_chord"], sweep_length=cand["sweep_length"],
-                position=cand["posicao"], cant_angle=orig.get("cant_angle", 0.0))
+                position=cand["posicao"], cant_angle=orig.get("cant_angle", 0.0), **extra)
         else:
             self.aleta = rocket.add_free_form_fins(
                 n=orig["n"], shape_points=[tuple(p) for p in cand["pontos"]],
-                position=cand["posicao"], cant_angle=orig.get("cant_angle", 0.0))
+                position=cand["posicao"], cant_angle=orig.get("cant_angle", 0.0), **extra)
         return self.aleta
 
 

@@ -1,0 +1,25 @@
+{
+  "nome": "Erebus-11",
+  "equipe": "BME Suborbitals",
+  "ano": 2022,
+  "competicao": "EuRoC'22",
+  "motor": "próprio, curva de empuxo (sólido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/erebus_flight_sim.html",
+  "apogeu_publicado_m": 2750.9,
+  "apogeu_medido_m": 3020.0,
+  "alvos": [
+    {
+      "nome": "EuRoC 3 km",
+      "h_m": 3000.0
+    }
+  ],
+  "z_coifa_base_m": 1.992987,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": 0.211668
+}

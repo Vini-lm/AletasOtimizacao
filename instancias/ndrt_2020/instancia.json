@@ -1,0 +1,25 @@
+{
+  "nome": "NDRT 2020",
+  "equipe": "Notre Dame Rocket Team",
+  "ano": 2020,
+  "competicao": "NASA SL (alvo 4.444 ft)",
+  "motor": "Cesaroni L1395 (sólido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/ndrt_2020_flight_sim.html",
+  "apogeu_publicado_m": 1296.77,
+  "apogeu_medido_m": 1316.75,
+  "alvos": [
+    {
+      "nome": "NASA SL 4.444 ft",
+      "h_m": 1354.5
+    }
+  ],
+  "z_coifa_base_m": 0.61,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": 3.391
+}

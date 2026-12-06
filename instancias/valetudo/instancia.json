@@ -1,0 +1,25 @@
+{
+  "nome": "Valetudo",
+  "equipe": "Projeto Jupiter (USP)",
+  "ano": 2019,
+  "competicao": "LASC 2019",
+  "motor": "Keron (sólido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/valetudo_flight_sim.html",
+  "apogeu_publicado_m": 825.39,
+  "apogeu_medido_m": 860.0,
+  "alvos": [
+    {
+      "nome": "apogeu medido",
+      "h_m": 860.0
+    }
+  ],
+  "z_coifa_base_m": 0.86,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": -1.024
+}

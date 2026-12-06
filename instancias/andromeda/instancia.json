@@ -1,0 +1,25 @@
+{
+  "nome": "Andromeda",
+  "equipe": "Aristotle Space & Aeronautics Team",
+  "ano": 2022,
+  "competicao": "EuRoC'22",
+  "motor": "Cesaroni M2020 (sólido)",
+  "fonte": "https://docs.rocketpy.org/en/latest/examples/andromeda_flight_sim.html",
+  "apogeu_publicado_m": 3614.95,
+  "apogeu_medido_m": 3415.0,
+  "alvos": [
+    {
+      "nome": "EuRoC 3 km",
+      "h_m": 3000.0
+    }
+  ],
+  "z_coifa_base_m": 2.1996,
+  "material": {
+    "nome": "G10 (fibra de vidro)",
+    "G_Pa": 4100000000.0,
+    "rho_kg_m3": 1850.0
+  },
+  "espessura_original_m": 0.003,
+  "espessura_obs": "hipótese: o exemplo não informa a espessura",
+  "z_cauda_m": 0.0
+}

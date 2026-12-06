@@ -24,6 +24,9 @@ struct Config {
   double p_max_hz = 2.0;
   double fator_min = 0.5, fator_max = 1.5;  // limites relativos à aleta original
   double espessura_minima = 0.002;          // m
+  double largura_minima_livre = 0.010;      // m, afastamento mínimo do contorno livre à raiz
+  double comprimento_minimo_aresta_livre = 0.010;  // m
+  double angulo_minimo_livre_graus = 15.0;
   int vertices_livres = 4;
 };
 
@@ -102,8 +105,8 @@ class Problema {
   // Índice da primeira variável fora de [L, U] (com folga relativa `tol`), ou -1 se todas estão
   // dentro. Os algoritmos sempre projetam na caixa; isto protege entradas manuais (`validar`).
   int fora_dos_limites(const Vetor& x, double tol = 1e-9) const;
-  // Reparo de geometria inválida (docs/MODELAGEM.md): caixa, ordem angular dos vértices
-  // livres, escala da envergadura, espessura e posição dentro do corpo.
+  // Reparo de geometria inválida (docs/MODELAGEM.md): caixa, folga à raiz e ordem angular
+  // dos vértices livres, envergadura, espessura e posição dentro do corpo.
   Vetor reparar(Vetor x) const;
   const Instancia& instancia() const { return in_; }
   Representacao representacao() const { return rep_; }

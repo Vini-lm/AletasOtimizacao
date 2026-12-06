@@ -184,6 +184,14 @@ bool deb_melhor(const Avaliacao& a, const Avaliacao& b) {
 Problema::Problema(Instancia in, Representacao rep, double alvo, Config cfg)
     : in_(std::move(in)), rep_(rep), alvo_(alvo), cfg_(cfg) {
   const double cr0 = in_.cr0, s0 = in_.s0, t0 = in_.t0;
+  if (rep_ == Representacao::Livre) {
+    if (cfg_.largura_minima_livre <= 0 || cfg_.comprimento_minimo_aresta_livre <= 0 ||
+        cfg_.angulo_minimo_livre_graus <= 0 || cfg_.angulo_minimo_livre_graus >= 180)
+      throw std::invalid_argument("restrições geométricas livres inválidas");
+    if (std::max(cfg_.fator_min * s0, cfg_.largura_minima_livre) * 1.0001 >
+        cfg_.fator_max * s0 * 0.9999)
+      throw std::invalid_argument("largura mínima livre incompatível com a envergadura máxima");
+  }
   const double tmin = std::max(cfg_.espessura_minima, cfg_.fator_min * t0);
   const double tau_lo = tmin / (cfg_.fator_max * cr0), tau_hi = cfg_.fator_max * t0 / (cfg_.fator_min * cr0);
   if (rep_ == Representacao::Trapezoidal) {
@@ -195,10 +203,11 @@ Problema::Problema(Instancia in, Representacao rep, double alvo, Config cfg)
     lo_ = {cfg_.fator_min * cr0, -0.5 * cr0, tau_lo};
     hi_ = {cfg_.fator_max * cr0, 0.5 * cr0, tau_hi};
     const double vmax = cfg_.fator_max * s0 / (cfg_.fator_min * cr0);
+    const double vmin = std::max(0.01, cfg_.largura_minima_livre / (cfg_.fator_max * cr0));
     for (int i = 0; i < cfg_.vertices_livres; ++i) {
       lo_.push_back(0.0);
       hi_.push_back(1.5);
-      lo_.push_back(0.01);
+      lo_.push_back(vmin);
       hi_.push_back(vmax);
     }
   }
@@ -264,7 +273,7 @@ Vetor Problema::g_geo(const Vetor& x) const {
   const double tmin = std::max(cfg_.espessura_minima, cfg_.fator_min * t0);
   double xmax = 0;
   for (const auto& v : p) xmax = std::max(xmax, v.x);
-  return {
+  Vetor g = {
       static_cast<double>(n_autointersecoes(p)),               // sem autointerseção
       mo.area_assinada >= -1e-12 ? 1.0 : 0.0,                    // orientação/área válidas
       (cfg_.fator_min * cr0 - cr) / cr0, (cr - cfg_.fator_max * cr0) / cr0,
@@ -274,6 +283,46 @@ Vetor Problema::g_geo(const Vetor& x) const {
       in_.sinal * (pos - in_.z_coifa_base) / cr0,                // nem entra na coifa
       (xmax - 1.5 * cr) / cr0,                                   // u <= 1,5
   };
+  if (rep_ == Representacao::Livre) {
+    // Usa os pontos sem remover repetições para manter o número de restrições fixo.
+    // A restrição de aresta mínima rejeita pontos repetidos ou quase coincidentes.
+    Poligono bruto = {{0, 0}};
+    double y_min = std::numeric_limits<double>::infinity();
+    for (int i = 0; i < cfg_.vertices_livres; ++i) {
+      const double px = cr * x[static_cast<size_t>(3 + 2 * i)];
+      const double py = cr * x[static_cast<size_t>(4 + 2 * i)];
+      bruto.push_back({px, py});
+      y_min = std::min(y_min, py);
+    }
+    bruto.push_back({cr, 0});
+
+    g.push_back((cfg_.largura_minima_livre - y_min) / cfg_.largura_minima_livre);
+    const double cos_min = std::cos(cfg_.angulo_minimo_livre_graus * kPi / 180.0);
+    const size_t n = bruto.size();
+    for (size_t i = 0; i < n; ++i) {
+      const Ponto& a = bruto[(i + n - 1) % n];
+      const Ponto& b = bruto[i];
+      const Ponto& c = bruto[(i + 1) % n];
+      const double e1x = b.x - a.x, e1y = b.y - a.y;
+      const double e2x = c.x - b.x, e2y = c.y - b.y;
+      const double cruz = e1x * e2y - e1y * e2x;
+      const double aresta = std::hypot(e2x, e2y);
+
+      // Percurso horário: cruz <= 0 em todo vértice para manter o polígono convexo.
+      g.push_back(cruz / (cr0 * cr0));
+
+      // O ângulo é calculado entre os raios do vértice para seus vizinhos.
+      const double r1x = a.x - b.x, r1y = a.y - b.y;
+      const double r2x = c.x - b.x, r2y = c.y - b.y;
+      const double norma = std::hypot(r1x, r1y) * std::hypot(r2x, r2y);
+      const double cos_angulo = norma > 1e-15 ? (r1x * r2x + r1y * r2y) / norma : 1.0;
+      g.push_back(cos_angulo - cos_min);
+
+      g.push_back((cfg_.comprimento_minimo_aresta_livre - aresta) /
+                  cfg_.comprimento_minimo_aresta_livre);
+    }
+  }
+  return g;
 }
 
 int Problema::fora_dos_limites(const Vetor& x, double tol) const {
@@ -295,27 +344,46 @@ Vetor Problema::reparar(Vetor x) const {
   const double s0 = in_.s0, t0 = in_.t0, cr0 = in_.cr0;
   const bool trap = rep_ == Representacao::Trapezoidal;
   if (!trap) {
-    // 1) Ordena os vértices livres pelo ângulo em torno do meio da raiz (C_r/2, 0), do
-    //    bordo de ataque para o de fuga: o polígono fica estrelado em relação a esse ponto,
-    //    logo simples (sem autointerseção).
+    // 1) Mantém uma largura mínima entre cada vértice livre e a raiz.
     const int k = cfg_.vertices_livres;
-    std::vector<std::pair<double, std::pair<double, double>>> pts;
-    for (int i = 0; i < k; ++i) {
-      const double u = x[static_cast<size_t>(3 + 2 * i)], v = x[static_cast<size_t>(4 + 2 * i)];
-      pts.push_back({std::atan2(v, u - 0.5), {u, v}});
-    }
-    std::sort(pts.begin(), pts.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-    for (int i = 0; i < k; ++i) {
-      x[static_cast<size_t>(3 + 2 * i)] = pts[static_cast<size_t>(i)].second.first;
-      x[static_cast<size_t>(4 + 2 * i)] = pts[static_cast<size_t>(i)].second.second;
-    }
-    // 2) Envergadura dentro de [0,5; 1,5]·S_0: escala todos os v.
+    const double y_min = cfg_.largura_minima_livre / cr;
+    for (int i = 0; i < k; ++i)
+      x[static_cast<size_t>(4 + 2 * i)] = std::max(x[static_cast<size_t>(4 + 2 * i)], y_min);
+
+    auto ordenar_vertices = [&] {
+      std::vector<std::pair<double, std::pair<double, double>>> pts;
+      for (int i = 0; i < k; ++i) {
+        const double u = x[static_cast<size_t>(3 + 2 * i)];
+        const double v = x[static_cast<size_t>(4 + 2 * i)];
+        pts.push_back({std::atan2(v, u - 0.5), {u, v}});
+      }
+      std::sort(pts.begin(), pts.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+      for (int i = 0; i < k; ++i) {
+        x[static_cast<size_t>(3 + 2 * i)] = pts[static_cast<size_t>(i)].second.first;
+        x[static_cast<size_t>(4 + 2 * i)] = pts[static_cast<size_t>(i)].second.second;
+      }
+    };
+    ordenar_vertices();
+
+    // 2) Envergadura dentro dos limites, escalando a partir da largura mínima para
+    // preservar a folga à raiz quando a envergadura é reduzida.
     double vmax = 0;
     for (int i = 0; i < k; ++i) vmax = std::max(vmax, x[static_cast<size_t>(4 + 2 * i)]);
     const double s = cr * vmax;
-    const double alvo = std::clamp(s, cfg_.fator_min * s0 * 1.0001, cfg_.fator_max * s0 * 0.9999);
-    if (s > 0 && std::fabs(alvo - s) > 0)
-      for (int i = 0; i < k; ++i) x[static_cast<size_t>(4 + 2 * i)] *= alvo / s;
+    const double s_min = std::max(cfg_.fator_min * s0, cfg_.largura_minima_livre);
+    const double alvo = std::clamp(s, s_min * 1.0001, cfg_.fator_max * s0 * 0.9999);
+    if (s > cfg_.largura_minima_livre + 1e-15) {
+      const double escala = (alvo - cfg_.largura_minima_livre) / (s - cfg_.largura_minima_livre);
+      for (int i = 0; i < k; ++i) {
+        const size_t iv = static_cast<size_t>(4 + 2 * i);
+        const double y = cr * x[iv];
+        x[iv] = (cfg_.largura_minima_livre + (y - cfg_.largura_minima_livre) * escala) / cr;
+      }
+    } else {
+      for (int i = 0; i < k; ++i)
+        x[static_cast<size_t>(4 + 2 * i)] = alvo / cr;
+    }
+    ordenar_vertices();
   }
   // 3) Espessura dentro de [max(2 mm, 0,5 t_0); 1,5 t_0].
   const size_t it = trap ? 5 : 2;

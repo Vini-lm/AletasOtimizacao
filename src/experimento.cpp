@@ -60,6 +60,7 @@ std::vector<std::string> metodos_disponiveis() {
 #ifdef ALETAS_TEM_COBYQA
   m.push_back("de_cobyqa");
   m.push_back("de_cobyqa_bl");
+  m.push_back("de_bl_cobyqa");
 #endif
   return m;
 }
@@ -118,6 +119,13 @@ std::string executar(const Problema& pr, Simulador& sim, const Tarefa& t,
       if (av.simulacoes() < b)
         motivo_bl = busca_local_simples(av, av.melhor_x(), av.melhor(), {}, b).motivo;
       motivo = "cobyqa:" + motivo_cobyqa + ";bl:" + (motivo_bl.empty() ? "sem_orcamento" : motivo_bl);
+    } else if (t.metodo == "de_bl_cobyqa") {
+      const std::string motivo_bl = busca_local_simples(av, av.melhor_x(), av.melhor(), {}, b).motivo;
+      std::string motivo_cobyqa;
+      if (av.simulacoes() < b)
+        motivo_cobyqa = cobyqa(av, av.melhor_x(), av.melhor(), {}, b).motivo;
+      motivo = "bl:" + motivo_bl + ";cobyqa:" +
+               (motivo_cobyqa.empty() ? "sem_orcamento" : motivo_cobyqa);
 #endif
     } else if (t.metodo != "de") {
       throw std::runtime_error("método desconhecido: " + t.metodo);

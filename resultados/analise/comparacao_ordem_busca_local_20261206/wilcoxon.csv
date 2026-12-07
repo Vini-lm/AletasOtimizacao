@@ -1,0 +1,13 @@
+instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,p_valor,p_holm,mediana_diferenca,conclusao
+genesis,Trapezoidal,de_bl_cobyqa,de_cobyqa_bl,10,9,36,9,9,0.12890625,0.421875,0.00056382638,sem diferença
+genesis,Livre,de_bl_cobyqa,de_cobyqa_bl,10,9,45,0,0,0.00390625,0.0234375,0.027333574,B melhor
+genesis,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,10,10,27,28,27,1,1,-9.028181e-06,sem diferença
+genesis,Livre $\times$ Trap.,de_bl_cobyqa,de_bl_cobyqa,10,10,55,0,0,0.001953125,0.005859375,0.027119192,B melhor
+prometheus,Trapezoidal,de_bl_cobyqa,de_cobyqa_bl,10,8,6,30,6,0.109375,0.421875,-0.12470705,sem diferença
+prometheus,Livre,de_bl_cobyqa,de_cobyqa_bl,10,10,11,44,11,0.10546875,0.421875,-3.4887419,sem diferença
+prometheus,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,10,10,0,55,0,0.001953125,0.005859375,-410.84696,A melhor
+prometheus,Livre $\times$ Trap.,de_bl_cobyqa,de_bl_cobyqa,10,10,0,55,0,0.001953125,0.005859375,-420.94519,A melhor
+lince,Trapezoidal,de_bl_cobyqa,de_cobyqa_bl,10,4,0,10,0,0.125,0.421875,0,sem diferença
+lince,Livre,de_bl_cobyqa,de_cobyqa_bl,10,9,2,43,2,0.01171875,0.05859375,-6.2485454,sem diferença
+lince,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,10,10,55,0,0,0.001953125,0.005859375,66.329115,B melhor
+lince,Livre $\times$ Trap.,de_bl_cobyqa,de_bl_cobyqa,10,10,55,0,0,0.001953125,0.005859375,54.672026,B melhor

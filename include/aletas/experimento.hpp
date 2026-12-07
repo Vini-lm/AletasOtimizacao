@@ -24,7 +24,7 @@ struct ConfigExperimento {
   std::string dir_saida() const;  // resultados/experimentos/<nome>
 };
 
-// Métodos disponíveis: original, aleatoria, de, de_bl, de_cobyqa e de_cobyqa_bl (se compilados).
+// Métodos disponíveis: original, aleatoria, de, de_bl, de_cobyqa e cadeias locais (se compiladas).
 std::vector<std::string> metodos_disponiveis();
 
 // Roda todas as combinações que ainda não estão em resumo.csv.

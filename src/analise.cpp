@@ -138,7 +138,8 @@ std::string br(double v, int casas) {
 
 const std::map<std::string, std::string> kNomeMetodo = {
     {"original", "Original"}, {"aleatoria", "Aleatória"}, {"de", "DE"},
-    {"de_bl", "DE+BL"}, {"de_cobyqa", "DE+COBYQA"}, {"de_cobyqa_bl", "DE+COBYQA+BL"}};
+    {"de_bl", "DE+BL"}, {"de_cobyqa", "DE+COBYQA"}, {"de_cobyqa_bl", "DE+COBYQA+BL"},
+    {"de_bl_cobyqa", "DE+BL+COBYQA"}};
 const std::map<std::string, std::string> kNomeInst = {
     {"genesis", "GENESIS"}, {"prometheus", "Prometheus"}, {"lince", "Lince"}};
 std::string nome_inst(const std::string& s) { return kNomeInst.count(s) ? kNomeInst.at(s) : s; }
@@ -203,7 +204,9 @@ void analisar(const ConfigExperimento& cfg) {
   // controlar o erro de família; a coluna "Vence" usa o p ajustado.
   const std::vector<std::pair<std::string, std::string>> comparacoes = {
       {"de", "aleatoria"}, {"de_bl", "de"}, {"de_cobyqa", "de"}, {"de_cobyqa", "de_bl"},
-      {"de_cobyqa_bl", "de"}, {"de_cobyqa_bl", "de_bl"}, {"de_cobyqa_bl", "de_cobyqa"}};
+      {"de_cobyqa_bl", "de"}, {"de_cobyqa_bl", "de_bl"}, {"de_cobyqa_bl", "de_cobyqa"},
+      {"de_bl_cobyqa", "de"}, {"de_bl_cobyqa", "de_bl"}, {"de_bl_cobyqa", "de_cobyqa"},
+      {"de_bl_cobyqa", "de_cobyqa_bl"}};
   struct LinhaW {
     std::string inst, ra, ma, rb, mb, rotulo, familia;
     size_t pares = 0;
@@ -232,7 +235,7 @@ void analisar(const ConfigExperimento& cfg) {
   for (const auto& inst : cfg.instancias) {
     for (const auto& rep : cfg.representacoes)
       for (const auto& [ma, mb] : comparacoes) comparar(inst, rep, ma, rep, mb, nome_rep(rep));
-    for (const std::string m : {"de_bl", "de_cobyqa", "de_cobyqa_bl"})
+    for (const std::string m : {"de_bl", "de_cobyqa", "de_cobyqa_bl", "de_bl_cobyqa"})
       comparar(inst, "livre", m, "trapezoidal", m, "Livre $\\times$ Trap.");
   }
   {  // Holm por família: p_(k) ajustado = max_{j<=k} min(1, (m - j + 1) p_(j))

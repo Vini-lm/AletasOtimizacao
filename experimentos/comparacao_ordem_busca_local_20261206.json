@@ -1,0 +1,16 @@
+{
+  "nome": "comparacao_ordem_busca_local_20261206",
+  "instancias": ["genesis", "prometheus", "lince"],
+  "representacoes": ["trapezoidal", "livre"],
+  "metodos": ["de_cobyqa_bl", "de_bl_cobyqa"],
+  "sementes": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "orcamento": 800,
+  "fracao_busca_local": 0.2,
+  "processos": 10,
+  "execucoes_paralelas": 6,
+  "indice_alvo": 0,
+  "F": 0.5,
+  "CR": 0.5,
+  "fator_populacao": 3,
+  "incluir_aleta_original": true
+}

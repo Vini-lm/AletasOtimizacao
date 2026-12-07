@@ -1,0 +1,9 @@
+{
+  "CR": 0.5,
+  "F": 0.5,
+  "fator_populacao": 3,
+  "fracao_busca_local": 0.2,
+  "incluir_aleta_original": true,
+  "indice_alvo": 0,
+  "orcamento": 800
+}

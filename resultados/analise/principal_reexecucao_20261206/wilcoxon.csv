@@ -1,0 +1,52 @@
+instancia,representacao,metodo_a,metodo_b,pares,n_nao_nulos,w_mais,w_menos,estatistica,p_valor,p_holm,mediana_diferenca,conclusao
+genesis,Trapezoidal,de,aleatoria,10,10,1,54,1,0.00390625,0.01171875,-0.71740604,A melhor
+genesis,Trapezoidal,de_bl,de,10,9,1,44,1,0.0078125,0.03125,-0.048464213,A melhor
+genesis,Trapezoidal,de_cobyqa,de,10,10,0,55,0,0.001953125,0.01171875,-0.041728044,A melhor
+genesis,Trapezoidal,de_cobyqa,de_bl,10,10,10,45,10,0.083984375,0.16796875,-0.00234179,sem diferença
+genesis,Trapezoidal,de_cobyqa_bl,de,10,10,0,55,0,0.001953125,0.01171875,-0.049324896,A melhor
+genesis,Trapezoidal,de_cobyqa_bl,de_bl,10,10,0,55,0,0.001953125,0.01171875,-0.00234179,A melhor
+genesis,Trapezoidal,de_cobyqa_bl,de_cobyqa,10,1,0,1,0,1,1,0,sem diferença
+genesis,Livre,de,aleatoria,10,10,0,55,0,0.001953125,0.01171875,-10.475897,A melhor
+genesis,Livre,de_bl,de,10,10,0,55,0,0.001953125,0.01171875,-0.77477112,A melhor
+genesis,Livre,de_cobyqa,de,10,10,0,55,0,0.001953125,0.01171875,-0.80721498,A melhor
+genesis,Livre,de_cobyqa,de_bl,10,10,18,37,18,0.375,0.375,-0.026079192,sem diferença
+genesis,Livre,de_cobyqa_bl,de,10,10,0,55,0,0.001953125,0.01171875,-0.80721498,A melhor
+genesis,Livre,de_cobyqa_bl,de_bl,10,9,0,45,0,0.00390625,0.01953125,-0.027333574,A melhor
+genesis,Livre,de_cobyqa_bl,de_cobyqa,10,2,0,3,0,0.5,1,0,sem diferença
+genesis,Livre $\times$ Trap.,de_bl,de_bl,10,10,55,0,0,0.001953125,0.005859375,0.025341565,B melhor
+genesis,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,10,10,18,37,18,0.375,0.375,-2.0756966e-05,sem diferença
+genesis,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,10,10,27,28,27,1,1,-9.028181e-06,sem diferença
+prometheus,Trapezoidal,de,aleatoria,10,10,0,55,0,0.001953125,0.01171875,-159.39941,A melhor
+prometheus,Trapezoidal,de_bl,de,10,10,30,25,25,0.84570312,0.84570312,0.7533211,sem diferença
+prometheus,Trapezoidal,de_cobyqa,de,10,10,55,0,0,0.001953125,0.01171875,16.552804,B melhor
+prometheus,Trapezoidal,de_cobyqa,de_bl,10,10,55,0,0,0.001953125,0.01171875,14.724494,B melhor
+prometheus,Trapezoidal,de_cobyqa_bl,de,10,10,32,23,23,0.6953125,0.6953125,2.5155357,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_bl,10,7,23,5,5,0.15625,0.31640625,0.05738445,sem diferença
+prometheus,Trapezoidal,de_cobyqa_bl,de_cobyqa,10,10,0,55,0,0.001953125,0.01171875,-15.14089,A melhor
+prometheus,Livre,de,aleatoria,10,10,0,55,0,0.001953125,0.01171875,-147.44171,A melhor
+prometheus,Livre,de_bl,de,10,10,0,55,0,0.001953125,0.01171875,-71.721682,A melhor
+prometheus,Livre,de_cobyqa,de,10,10,6,49,6,0.02734375,0.0546875,-15.958459,sem diferença
+prometheus,Livre,de_cobyqa,de_bl,10,10,55,0,0,0.001953125,0.01171875,49.203472,B melhor
+prometheus,Livre,de_cobyqa_bl,de,10,10,0,55,0,0.001953125,0.01171875,-59.94542,A melhor
+prometheus,Livre,de_cobyqa_bl,de_bl,10,10,44,11,11,0.10546875,0.31640625,3.4887419,sem diferença
+prometheus,Livre,de_cobyqa_bl,de_cobyqa,10,9,0,45,0,0.00390625,0.015625,-39.200805,A melhor
+prometheus,Livre $\times$ Trap.,de_bl,de_bl,10,10,0,55,0,0.001953125,0.005859375,-421.08852,A melhor
+prometheus,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,10,10,0,55,0,0.001953125,0.005859375,-379.71998,A melhor
+prometheus,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,10,10,0,55,0,0.001953125,0.005859375,-410.84696,A melhor
+lince,Trapezoidal,de,aleatoria,10,10,0,55,0,0.001953125,0.01171875,-46.624096,A melhor
+lince,Trapezoidal,de_bl,de,10,10,11,44,11,0.10546875,0.2109375,-0.65567323,sem diferença
+lince,Trapezoidal,de_cobyqa,de,10,10,55,0,0,0.001953125,0.01171875,2.7014098,B melhor
+lince,Trapezoidal,de_cobyqa,de_bl,10,10,55,0,0,0.001953125,0.01171875,2.7289896,B melhor
+lince,Trapezoidal,de_cobyqa_bl,de,10,10,11,44,11,0.10546875,0.31640625,-0.65567323,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_bl,10,1,1,0,0,1,1,0,sem diferença
+lince,Trapezoidal,de_cobyqa_bl,de_cobyqa,10,10,0,55,0,0.001953125,0.01171875,-2.7289896,A melhor
+lince,Livre,de,aleatoria,10,10,0,55,0,0.001953125,0.01171875,-75.622328,A melhor
+lince,Livre,de_bl,de,10,10,4,51,4,0.013671875,0.041015625,-25.349074,A melhor
+lince,Livre,de_cobyqa,de,10,10,23,32,23,0.6953125,0.6953125,-4.9684937,sem diferença
+lince,Livre,de_cobyqa,de_bl,10,10,54,1,1,0.00390625,0.01171875,19.625553,B melhor
+lince,Livre,de_cobyqa_bl,de,10,10,11,44,11,0.10546875,0.31640625,-18.950545,sem diferença
+lince,Livre,de_cobyqa_bl,de_bl,10,9,43,2,2,0.01171875,0.046875,6.2485454,B melhor
+lince,Livre,de_cobyqa_bl,de_cobyqa,10,8,0,36,0,0.0078125,0.0234375,-14.621599,A melhor
+lince,Livre $\times$ Trap.,de_bl,de_bl,10,10,55,0,0,0.001953125,0.005859375,54.785147,B melhor
+lince,Livre $\times$ Trap.,de_cobyqa,de_cobyqa,10,10,55,0,0,0.001953125,0.005859375,70.164621,B melhor
+lince,Livre $\times$ Trap.,de_cobyqa_bl,de_cobyqa_bl,10,10,55,0,0,0.001953125,0.005859375,66.329115,B melhor
